@@ -2,6 +2,13 @@
 
 All notable changes to Menú Mellis. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or monthly data = patch.
 
+## [0.7.3] — 2026-12-01
+### Added
+- Data: December menu (`Menu-desembre-2026.pdf`), 14 school days (1–22), holidays on 7 and 8. Term ends on 22 December. One day lists two mains in one cell, kept as "A o B" (15: turkey ribs or chicken thigh). New dish: "Sopa de Nadal" (18). Fixed typos: CA "Fruta" (1), "tomàtigaamb" (3), "lleguta" (11); ES "Ensalda" (1), "fancesa" (2), "zanahoriaaceitunas" (16). No real ES/CA disagreements.
+
+### Fixed
+- `fetch-menu.mjs` (and so the watcher) no longer fails when the school's page lists two menus at once (November and December on 1 December). It picks the PDF named after next month, else the current month (Madrid time).
+
 ## [0.7.2] — 2026-11-03
 ### Changed
 - Data: November menu now points at the school's revised PDF (`Menu-novembre-2026-2.pdf`). The general menu is unchanged; the only difference on its pages is that the CA page's weekday names are now in Catalan.

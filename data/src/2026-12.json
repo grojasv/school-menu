@@ -1,0 +1,672 @@
+{
+ "month": "2026-12",
+ "source": {
+  "url": "https://www.cide.es/wp-content/uploads/2026/09/Menu-desembre-2026.pdf",
+  "sha256": "1a10a0387154f75c81eeccf411f35e6a865e327d16c020ee5207162f7d439218",
+  "processedAt": "2026-12-01T12:00:00+01:00"
+ },
+ "general": {
+  "2026-12-01": {
+   "lunch": {
+    "first": {
+     "ca": "Macarrons integrals amb tomàtiga (ceba, alfàbrega i olives)",
+     "es": "Macarrones integrales con tomate (cebolla, albahaca y aceitunas)",
+     "en": "Wholemeal macaroni with tomato (onion, basil and olives)",
+     "a": [
+      1,
+      3
+     ]
+    },
+    "second": {
+     "ca": "Truita de patates i ceba",
+     "es": "Tortilla de patatas y cebolla",
+     "en": "Potato and onion omelette",
+     "a": [
+      3
+     ]
+    },
+    "side": {
+     "ca": "Ensalada de lletuga, tomàtiga i ceba",
+     "es": "Ensalada de lechuga, tomate y cebolla",
+     "en": "Lettuce, tomato and onion salad"
+    },
+    "dessert": {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   },
+   "dinner": [
+    {
+     "ca": "Crema de xampinyons",
+     "es": "Crema de champiñones",
+     "en": "Mushroom soup"
+    },
+    {
+     "ca": "Salmó a la planxa",
+     "es": "Salmón a la plancha",
+     "en": "Grilled salmon"
+    },
+    {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   ]
+  },
+  "2026-12-02": {
+   "lunch": {
+    "first": {
+     "ca": "Cuinat de llenties amb verdures",
+     "es": "Potaje de lentejas con verduras",
+     "en": "Lentil and vegetable stew",
+     "a": [
+      1
+     ]
+    },
+    "second": {
+     "ca": "Salsitxes de pollastre al forn",
+     "es": "Salchichas de pollo al horno",
+     "en": "Baked chicken sausages",
+     "a": [
+      1,
+      7,
+      12
+     ]
+    },
+    "side": {
+     "ca": "Ensalada de lletuga, blat de les índies i pebre verd",
+     "es": "Ensalada de lechuga, maíz y pimiento verde",
+     "en": "Lettuce, sweetcorn and green pepper salad"
+    },
+    "dessert": {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   },
+   "dinner": [
+    {
+     "ca": "Sopa minestrone amb pasta integral",
+     "es": "Sopa minestrone con pasta integral",
+     "en": "Minestrone soup with wholemeal pasta"
+    },
+    {
+     "ca": "Truita a la francesa amb formatge",
+     "es": "Tortilla a la francesa con queso",
+     "en": "Plain omelette with cheese"
+    },
+    {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   ]
+  },
+  "2026-12-03": {
+   "lunch": {
+    "first": {
+     "ca": "Crema de pastanaga i tomàtiga amb crostons al forn",
+     "es": "Crema de zanahoria y tomate con crostones al horno",
+     "en": "Carrot and tomato soup with baked croutons",
+     "a": [
+      1
+     ]
+    },
+    "second": {
+     "ca": "Lluç arrebossat casolà",
+     "es": "Merluza empanada casera",
+     "en": "Homemade breaded hake",
+     "a": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      14
+     ]
+    },
+    "side": {
+     "ca": "Ensalada de lletuga, pastanaga i olives verdes",
+     "es": "Ensalada de lechuga, zanahoria y aceitunas verdes",
+     "en": "Lettuce, carrot and green olive salad"
+    },
+    "dessert": {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   },
+   "dinner": [
+    {
+     "ca": "Pitrera d'indiot amb mongetes tendres i salsa de tomàtiga acompanyada d'arròs",
+     "es": "Pechuga de pavo con judías verdes y salsa de tomate acompañada de arroz",
+     "en": "Turkey breast with green beans and tomato sauce, with rice"
+    },
+    {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   ]
+  },
+  "2026-12-04": {
+   "lunch": {
+    "first": {
+     "ca": "Cuinat de ciurons amb verdures",
+     "es": "Potaje de garbanzos con verduras",
+     "en": "Chickpea and vegetable stew"
+    },
+    "second": {
+     "ca": "Pitrera de pollastre a la planxa amb salsa de ceba",
+     "es": "Pechuga de pollo a la plancha con salsa de cebolla",
+     "en": "Grilled chicken breast with onion sauce"
+    },
+    "side": {
+     "ca": "Arròs pilaf",
+     "es": "Arroz pilaf",
+     "en": "Rice pilaf"
+    },
+    "dessert": {
+     "ca": "Iogurt o fruita",
+     "es": "Yogur o fruta",
+     "en": "Yogurt or fruit",
+     "a": [
+      7
+     ]
+    }
+   },
+   "dinner": [
+    {
+     "ca": "Pizza casolana amb formatge, carabassó i tomàtiga cherry",
+     "es": "Pizza casera con queso, calabacín y tomate cherry",
+     "en": "Homemade pizza with cheese, courgette and cherry tomatoes",
+     "emoji": "🍕"
+    },
+    {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   ]
+  },
+  "2026-12-07": {
+   "status": "holiday"
+  },
+  "2026-12-08": {
+   "status": "holiday"
+  },
+  "2026-12-09": {
+   "lunch": {
+    "first": {
+     "ca": "Arròs blanc amb salsa de tomàtiga i ou bullit",
+     "es": "Arroz blanco con salsa de tomate y huevo cocido",
+     "en": "White rice with tomato sauce and boiled egg",
+     "a": [
+      3
+     ]
+    },
+    "second": {
+     "ca": "Nuggets de pollastre i tires de calamar arrebossades",
+     "es": "Nuggets de pollo y rabas de calamar",
+     "en": "Chicken nuggets and breaded squid strips",
+     "a": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      14
+     ]
+    },
+    "side": {
+     "ca": "Ensalada de lletuga, blat de les índies i olives verdes",
+     "es": "Ensalada de lechuga, maíz y aceitunas verdes",
+     "en": "Lettuce, sweetcorn and green olive salad"
+    },
+    "dessert": {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   },
+   "dinner": [
+    {
+     "ca": "Sopa de pasta integral",
+     "es": "Sopa de pasta integral",
+     "en": "Wholemeal pasta soup"
+    },
+    {
+     "ca": "Remenat d'ou amb xampinyons",
+     "es": "Revuelto de huevo con champiñones",
+     "en": "Scrambled eggs with mushrooms"
+    },
+    {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   ]
+  },
+  "2026-12-10": {
+   "lunch": {
+    "first": {
+     "ca": "Cuinat de ciurons amb verdures",
+     "es": "Potaje de garbanzos con verduras",
+     "en": "Chickpea and vegetable stew"
+    },
+    "second": {
+     "ca": "Lluç al forn amb all i julivert",
+     "es": "Merluza al horno con ajo y perejil",
+     "en": "Baked hake with garlic and parsley",
+     "a": [
+      4
+     ]
+    },
+    "side": {
+     "ca": "Patates al vapor",
+     "es": "Patatas al vapor",
+     "en": "Steamed potatoes"
+    },
+    "dessert": {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   },
+   "dinner": [
+    {
+     "ca": "Fajitas de pollastre (amb ceba, pebre verd, vermell i groc, i alvocat)",
+     "es": "Fajitas de pollo (con cebolla, pimiento verde, rojo y amarillo, y aguacate)",
+     "en": "Chicken fajitas (with onion, green, red and yellow pepper, and avocado)",
+     "emoji": "🌯"
+    },
+    {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   ]
+  },
+  "2026-12-11": {
+   "lunch": {
+    "first": {
+     "ca": "Macarrons integrals a la bolonyesa",
+     "es": "Macarrones integrales a la boloñesa",
+     "en": "Wholemeal macaroni bolognese",
+     "a": [
+      1,
+      3
+     ]
+    },
+    "second": {
+     "ca": "Pitrera de pollastre a la planxa",
+     "es": "Pechuga de pollo a la plancha",
+     "en": "Grilled chicken breast"
+    },
+    "side": {
+     "ca": "Ensalada de lletuga i tomàtiga",
+     "es": "Ensalada de lechuga y tomate",
+     "en": "Lettuce and tomato salad"
+    },
+    "dessert": {
+     "ca": "Iogurt o fruita",
+     "es": "Yogur o fruta",
+     "en": "Yogurt or fruit",
+     "a": [
+      7
+     ]
+    }
+   },
+   "dinner": [
+    {
+     "ca": "Quiche casolana de porros",
+     "es": "Quiche casera de puerros",
+     "en": "Homemade leek quiche"
+    },
+    {
+     "ca": "Cogombre amanit",
+     "es": "Pepino aliñado",
+     "en": "Dressed cucumber",
+     "emoji": "🥒"
+    },
+    {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   ]
+  },
+  "2026-12-14": {
+   "lunch": {
+    "first": {
+     "ca": "Arròs brut (pollastre i verdures)",
+     "es": "Arroz brut (pollo y verduras)",
+     "en": "Arròs brut (Mallorcan rice stew with chicken and vegetables)"
+    },
+    "second": {
+     "ca": "Truita de patates i ceba",
+     "es": "Tortilla de patatas y cebolla",
+     "en": "Potato and onion omelette",
+     "a": [
+      3
+     ]
+    },
+    "side": {
+     "ca": "Ensalada de lletuga, blat de les índies i pastanaga",
+     "es": "Ensalada de lechuga, maíz y zanahoria",
+     "en": "Lettuce, sweetcorn and carrot salad"
+    },
+    "dessert": {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   },
+   "dinner": [
+    {
+     "ca": "Bacallà al forn amb pebres i patata",
+     "es": "Bacalao al horno con pimientos y patata",
+     "en": "Baked cod with peppers and potato",
+     "emoji": "🐟"
+    },
+    {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   ]
+  },
+  "2026-12-15": {
+   "lunch": {
+    "first": {
+     "ca": "Cuinat de llenties amb verdures",
+     "es": "Potaje de lentejas con verduras",
+     "en": "Lentil and vegetable stew",
+     "a": [
+      1
+     ]
+    },
+    "second": {
+     "ca": "Costelletes d'indiot a la planxa o contracuixa de pollastre a la planxa",
+     "es": "Costillitas de pavo a la plancha o contramuslo de pollo a la plancha",
+     "en": "Grilled turkey ribs or grilled chicken thigh"
+    },
+    "side": {
+     "ca": "Arròs pilaf",
+     "es": "Arroz pilaf",
+     "en": "Rice pilaf"
+    },
+    "dessert": {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   },
+   "dinner": [
+    {
+     "ca": "Ensalada variada",
+     "es": "Ensalada variada",
+     "en": "Mixed salad"
+    },
+    {
+     "ca": "Truita de patata i espinacs",
+     "es": "Tortilla de patatas y espinacas",
+     "en": "Potato and spinach omelette"
+    },
+    {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   ]
+  },
+  "2026-12-16": {
+   "lunch": {
+    "first": {
+     "ca": "Crema de carabassó i porros",
+     "es": "Crema de calabacín y puerros",
+     "en": "Courgette and leek soup"
+    },
+    "second": {
+     "ca": "Lluç arrebossat casolà",
+     "es": "Merluza empanada casera",
+     "en": "Homemade breaded hake",
+     "a": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      14
+     ]
+    },
+    "side": {
+     "ca": "Ensalada de lletuga, pastanaga i olives verdes",
+     "es": "Ensalada de lechuga, zanahoria y aceitunas verdes",
+     "en": "Lettuce, carrot and green olive salad"
+    },
+    "dessert": {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   },
+   "dinner": [
+    {
+     "ca": "Espirals de llegums amb verdures",
+     "es": "Espirales de legumbres con verduras",
+     "en": "Legume pasta spirals with vegetables",
+     "emoji": "🍝"
+    },
+    {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   ]
+  },
+  "2026-12-17": {
+   "lunch": {
+    "first": {
+     "ca": "Ciurons amb tomàtiga",
+     "es": "Garbanzos con tomate",
+     "en": "Chickpeas with tomato"
+    },
+    "second": {
+     "ca": "Pitrera de pollastre a la planxa amb salsa de ceba",
+     "es": "Pechuga de pollo a la plancha con salsa de cebolla",
+     "en": "Grilled chicken breast with onion sauce"
+    },
+    "side": {
+     "ca": "Patates al vapor",
+     "es": "Patatas al vapor",
+     "en": "Steamed potatoes"
+    },
+    "dessert": {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   },
+   "dinner": [
+    {
+     "ca": "Ensalada variada",
+     "es": "Ensalada variada",
+     "en": "Mixed salad"
+    },
+    {
+     "ca": "Salmó a la planxa acompanyat d'arròs",
+     "es": "Salmón a la plancha acompañado de arroz",
+     "en": "Grilled salmon with rice"
+    },
+    {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   ]
+  },
+  "2026-12-18": {
+   "lunch": {
+    "first": {
+     "ca": "Sopa de Nadal",
+     "es": "Sopa de Navidad",
+     "en": "Sopa de Nadal (Christmas soup: festive broth with pasta)",
+     "a": [
+      1,
+      3,
+      9
+     ]
+    },
+    "second": {
+     "ca": "Lluç al forn amb all i julivert",
+     "es": "Merluza al horno con ajo y perejil",
+     "en": "Baked hake with garlic and parsley",
+     "a": [
+      4
+     ]
+    },
+    "side": {
+     "ca": "Ensalada de lletuga i tomàtiga",
+     "es": "Ensalada de lechuga y tomate",
+     "en": "Lettuce and tomato salad"
+    },
+    "dessert": {
+     "ca": "Iogurt o fruita",
+     "es": "Yogur o fruta",
+     "en": "Yogurt or fruit",
+     "a": [
+      7
+     ]
+    }
+   },
+   "dinner": [
+    {
+     "ca": "Sandvitx de cuixot i formatge",
+     "es": "Sándwich de jamón y queso",
+     "en": "Ham and cheese sandwich",
+     "emoji": "🥪"
+    },
+    {
+     "ca": "Crudités de pastanaga",
+     "es": "Crudités de zanahoria",
+     "en": "Carrot sticks",
+     "emoji": "🥕"
+    },
+    {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   ]
+  },
+  "2026-12-21": {
+   "lunch": {
+    "first": {
+     "ca": "Macarrons integrals a la bolonyesa de pollastre",
+     "es": "Macarrones integrales a la boloñesa de pollo",
+     "en": "Wholemeal macaroni with chicken bolognese",
+     "a": [
+      1,
+      3
+     ]
+    },
+    "second": {
+     "ca": "Truita de patates i ceba",
+     "es": "Tortilla de patatas y cebolla",
+     "en": "Potato and onion omelette",
+     "a": [
+      3
+     ]
+    },
+    "side": {
+     "ca": "Ensalada de lletuga, pinya i tomàtiga",
+     "es": "Ensalada de lechuga, piña y tomate",
+     "en": "Lettuce, pineapple and tomato salad"
+    },
+    "dessert": {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   },
+   "dinner": [
+    {
+     "ca": "Pollastre al curry amb ceba i xampinyons acompanyat d'arròs blanc",
+     "es": "Pollo al curry con cebolla y champiñones acompañado de arroz blanco",
+     "en": "Chicken curry with onion and mushrooms, with white rice"
+    },
+    {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   ]
+  },
+  "2026-12-22": {
+   "lunch": {
+    "first": {
+     "ca": "Arròs blanc amb salsa de tomàtiga i ou bullit",
+     "es": "Arroz blanco con salsa de tomate y huevo cocido",
+     "en": "White rice with tomato sauce and boiled egg",
+     "a": [
+      3
+     ]
+    },
+    "second": {
+     "ca": "Pilotes casolanes de vedella i porc",
+     "es": "Albóndigas caseras de ternera y cerdo",
+     "en": "Homemade beef and pork meatballs",
+     "a": [
+      1,
+      3
+     ]
+    },
+    "side": {
+     "ca": "Pastanaga al vapor",
+     "es": "Zanahoria al vapor",
+     "en": "Steamed carrots"
+    },
+    "dessert": {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   },
+   "dinner": [
+    {
+     "ca": "Truita de colflori acompanyada de moniato fregit",
+     "es": "Tortilla de coliflor acompañada de boniato frito",
+     "en": "Cauliflower omelette with fried sweet potato"
+    },
+    {
+     "ca": "Fruita",
+     "es": "Fruta",
+     "en": "Fruit"
+    }
+   ]
+  }
+ }
+}

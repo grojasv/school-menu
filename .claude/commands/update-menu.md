@@ -11,7 +11,8 @@ node scripts/fetch-menu.mjs --out <scratch dir>/menu
 ```
 - `processedIn` not null and no `--force` in "$ARGUMENTS" → say "already up to date (<month>)", close any open
   "New CIDE menu PDF" issue (`gh issue list --label menu-pdf --state open`) with a comment, and stop.
-- Errors (page changed, 0 or 2+ menu PDFs) → stop and show the message. Don't guess a URL.
+- When the page lists several menu PDFs, the script picks the one named after next month, else this month.
+- Errors (page changed, no single menu PDF for this or next month) → stop and show the message. Don't guess a URL.
 
 ## 2. Split and map pages
 ```bash

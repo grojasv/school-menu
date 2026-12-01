@@ -32,6 +32,30 @@ export async function get(url, tries = 3) {
   }
 }
 
+// Month named in a PDF filename (CA or ES), 1–12, or null. "Menu-desembre-2026.pdf" → 12.
+const MONTHS = [['gener', 'enero'], ['febrer', 'febrero'], ['marc', 'marzo'], ['abril'], ['maig', 'mayo'],
+  ['juny', 'junio'], ['juliol', 'julio'], ['agost', 'agosto'], ['setembre', 'septiembre', 'setiembre'],
+  ['octubre'], ['novembre', 'noviembre'], ['desembre', 'diciembre']];
+export function monthInName(name) {
+  const n = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const i = MONTHS.findIndex((names) => names.some((m) => new RegExp(`(^|[^a-z])${m}([^a-z]|$)`).test(n)));
+  return i < 0 ? null : i + 1;
+}
+
+// The page sometimes lists two months at once (e.g. November and December around the turn of the month).
+// Then pick the one named after next month, else the current month (Madrid time). Anything else is an error.
+export function pickMenu(menus, now = new Date()) {
+  if (menus.length === 1) return menus[0];
+  const cur = Number(now.toLocaleString('en-US', { timeZone: 'Europe/Madrid', month: 'numeric' }));
+  const byMonth = (m) => menus.filter((u) => monthInName(decodeURIComponent(basename(new URL(u).pathname))) === m);
+  for (const m of [cur % 12 + 1, cur]) {
+    const hits = byMonth(m);
+    if (hits.length === 1) return hits[0];
+    if (hits.length > 1) return null;
+  }
+  return null;
+}
+
 export async function findMenuUrl() {
   const html = (await get(PAGE)).toString('utf8');
   const links = [...html.matchAll(/href="([^"]+\.pdf)"/gi)].map((m) => new URL(m[1], PAGE).href);
@@ -39,10 +63,12 @@ export async function findMenuUrl() {
     const name = decodeURIComponent(basename(new URL(u).pathname)).toLowerCase();
     return /men[uú]/.test(name) && !/berenar|merienda|resoluci/.test(name);
   });
-  if (menus.length !== 1) {
-    throw new Error(`expected 1 menu PDF on ${PAGE}, found ${menus.length}: ${menus.join(' ') || '(none)'}\nall PDFs: ${links.join(' ')}`);
+  const url = pickMenu(menus);
+  if (!url) {
+    throw new Error(`expected 1 menu PDF for this or next month on ${PAGE}, found ${menus.length}: ${menus.join(' ') || '(none)'}\nall PDFs: ${links.join(' ')}`);
   }
-  return menus[0];
+  if (menus.length > 1) console.error(`${menus.length} menu PDFs on the page, picked by month: ${url}`);
+  return url;
 }
 
 export function processedIn(sha256) {
