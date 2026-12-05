@@ -19,9 +19,10 @@ Called **Menú Mellis** until 0.7.3 (refined with Guille on 2026-10-22); renamed
 | Main view | **Today** card first; swipe / arrows / keys for the next and previous day. Weekend opens on Monday. One screen; What's new and the changelog from the footer. |
 | Variants | **Only the general menu** (since 0.6.0, Nov 2026: the PDF went from 15 to 22 menus; Guille chose to keep it simple). No picker. |
 | Languages | CA / ES / EN buttons, remembered. **CA is the default and the source** (the school is Catalan-speaking); the phone's language when it is one of the three. |
-| Mascot | **Gus**, a little tomato-red cooking pot in a chef's hat (1.0.0, replaces the Mellis twins borrowed from Laboratorio Mellis). Poses: idle, cheer (weekend, a tap), holiday (sunglasses: holiday or no classes), think (menu not loaded yet, load error). He speaks in a bubble from `data/lines.json`; no sound or voice. |
+| Mascot | **Gus**, a little tomato-red cooking pot in a chef's hat (1.0.0, replaces the Mellis twins borrowed from Laboratorio Mellis). Poses: idle, cheer (weekend, a tap), holiday (sunglasses: holiday or no classes), think (menu not loaded yet, load error). He speaks in a bubble from `data/lines.json`; no sound or voice. Seasonal costumes from the kit (1.1.0): the hats replace his chef's hat; no second pair of sunglasses on his holiday pose. Secrets: five quick taps, and the party (a long press on the version, or the Konami code). |
 | Style | Gus's kitchen: cream, tomato red and teal; big type, chunky outlined cards, **one food emoji and one colour per course**, a starry card for dinner, confetti on holidays. Light and dark. System rounded fonts. |
-| Extras | Dinner suggestion · share the day (share sheet, else copy) · install (PWA, offline). |
+| Extras | Dinner suggestion · share the day (share sheet, else copy) · install (PWA, offline) · Your data: export and import a copy (1.1.0). |
+| Shared parts | The RV Labs kit (`kit/`, vendored from rvlabs-skeleton) since 1.1.0; `app.json` says what the app is. |
 | Not yet | Allergen icons (numbers kept in the data). Berenars (afternoon snack). |
 | Stale data | Past the last loaded day: "This menu isn't loaded yet" for the missing month + a button to the official page. |
 | Updates | GitHub Action watches at the turn of each month (free, no key) → opens an issue → Guille runs `/update-menu` in Claude Code. |
@@ -30,7 +31,8 @@ Called **Menú Mellis** until 0.7.3 (refined with Guille on 2026-10-22); renamed
 ## Screens
 - **Today** (no hash or `#/`): top bar (Gus's head, School Menu, CA ES EN); sticky day bar (‹ label + date ›); Gus and his bubble; the lunch card
   (or the holiday / no-classes card, or the "not loaded yet" card); the dinner card; source line (menu name · official PDF); share; a news card when
-  there is unseen news; footer (install, `School Menu vX · What's new · RV Labs`).
+  there is unseen news; footer (install, `School Menu vX · What's new · More · RV Labs`).
+- **More** (a sheet from the footer): **Your data**, what the app keeps and a copy to a file (export, import).
 - **What's new** (`#/news`) and the **changelog** (`#/changelog`), from the footer.
 - **Intro:** Gus drops in, the name pops in, about 2 s, once per app open, only on Today.
 
@@ -107,12 +109,13 @@ Re-check when "Berenars-2027-28.pdf" appears.
 |---|---|
 | `lang` | `"ca"`, `"es"` or `"en"` (moved once from Menú Mellis's `menu-mellis.lang`) |
 | `newsSeen` | the newest news id the family has seen |
-| `lastVersion` | the version that ran last time (to say "updated") |
+| `lastVersion` | the version that ran last time (to say "updated"); not in the backup |
+| `backupAt` | when the last copy was exported or imported (the kit's note; not in the backup) |
 
 `sessionStorage` `school-menu.intro`: the intro played in this app open. Service worker cache: `school-menu-<version>`.
 
 ### `data/lines.json`: Gus's line pools, keyed by moment
-`today`, `ahead`, `past`, `weekend`, `holiday`, `noClasses`, `missing`, `oops`, `poke`: `{ "ca": […], "es": […], "en": […] }`, the same number per
+`today`, `ahead`, `past`, `weekend`, `holiday`, `noClasses`, `missing`, `oops`, `poke`, `secret` (the kit's five-tap secret): `{ "ca": […], "es": […], "en": […] }`, the same number per
 language; 12 words at most, no emoji, symbols or digits. `menu.js` `mood()` picks the pool and the pose.
 
 ### `data/news.json`: What's new, newest first
@@ -125,6 +128,7 @@ language; 12 words at most, no emoji, symbols or digits. `menu.js` `mood()` pick
 4. ✅ New look and animations (0.4.0), PWA (0.5.0), share (0.7.0).
 5. ✅ First real run on the November PDF (0.6.0): diet menus dropped, general menu only.
 6. ✅ School Menu on the RV Labs skeleton with Gus (1.0.0).
+7. ✅ On the RV Labs kit: costumes, Your data, secrets, the phone check (1.1.0).
 
 ## Open questions
 - Should the Today card also show tomorrow's first dish as a teaser at night (after ~18:00)?

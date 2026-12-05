@@ -2,14 +2,16 @@
 
 The app is plain HTML, CSS and JavaScript, with no build step and no dependencies. The tooling needs Node 22+ and Google Chrome.
 The project rules are in [CLAUDE.md](../CLAUDE.md), the plan and decisions in [SPEC.md](../SPEC.md). The shared RV Labs rules live in the
-skeleton: [grojasv/rvlabs-skeleton](https://github.com/grojasv/rvlabs-skeleton) (`docs/CONVENTIONS.md`).
+skeleton: [grojasv/rvlabs-skeleton](https://github.com/grojasv/rvlabs-skeleton) (`docs/CONVENTIONS.md`), and so does the shared kit (`docs/KIT.md`).
 
 ## Structure
-- `index.html`, `style.css`: the shell and Gus's kitchen look (tokens on `:root`, light and dark). The `<head>` script decides the intro.
-- `app.js`: the core as `window.App` (storage, languages, data, the mascot's lines, a tiny router, footer, install, updates), What's new and the changelog page.
+- `app.json`: what the app is; the generated tags and the README header follow it (below).
+- `kit/`: the RV Labs kit, vendored and never edited here (below).
+- `index.html`, `style.css`: the shell and Gus's kitchen look (tokens on `:root`, light and dark; loaded after `kit/kit.css`). `kit/intro.js` in `<head>` decides the intro.
+- `app.js`: the core as `window.App` (storage, languages, data, the mascot's lines, a tiny router) and the kit's wiring: footer, install, updates, What's new and the changelog, backup, costumes, secrets.
 - `today.js`: the one screen: the day bar, Gus and his bubble, the lunch and dinner cards, share, keys and swipe.
 - `menu.js`: the pure rules (which day opens, the weekend, month edges, Gus's mood, the share text). UMD, tested in Node.
-- `fx.js`: effects only (the intro, the day animations, confetti, eyes that follow a tap). Nothing here changes data.
+- `fx.js`: effects only (what the intro shows, the day animations, confetti, eyes that follow a tap). Nothing here changes data.
 - `mascot.js`: Gus as SVG, UMD, global `Mascot`.
 - `data/lines.json`: Gus's lines. `data/news.json`: What's new. `data/variants.json`, `data/index.json`, `data/YYYY-MM.json`, `data/src/`: the menu (below).
 - `sw.js`, `manifest.webmanifest`, `icons/`: the installable app.
@@ -20,16 +22,38 @@ skeleton: [grojasv/rvlabs-skeleton](https://github.com/grojasv/rvlabs-skeleton) 
 npm install   # once: playwright-core (tests, images), pdf-lib and pdfjs-dist (the PDF split)
 npm start     # http://localhost:8765/  (python3 -m http.server 8765 works too)
 ```
-Add `?intro` to the URL to see the intro again, `?menu=<id>` to show another variant if the data has one.
+Add `?intro` to the URL to see the intro again, `?season=christmas` (birthday, newyear, santjordi, halloween, summer, none) to try a costume,
+`?menu=<id>` to show another variant if the data has one.
 
 ## Tests
 ```bash
 npm test                         # all of the below, must pass before every commit
 node scripts/validate.mjs        # the menu data, strings in CA/ES/EN, Gus's lines, news, one version, the service worker list, index.html tags
+node kit/tools/check.mjs         # kit/ is an untouched copy (every file matches kit/MANIFEST.json)
+node kit/tools/app-json.mjs      # app.json is valid and every place that repeats it agrees (--write fixes them)
 node scripts/test.mjs            # menu.js, the month build (data/src rebuilds into data/ exactly) and the mascot
 node scripts/test-browser.mjs    # real Chrome with a fixed clock: intro, languages, days, weekend, holiday, not loaded yet,
-                                 # share, footer, What's new, updates, offline, sizes 320×568 and 390×844 in light and dark
+                                 # share, footer, What's new, costumes, backup round trip, secrets, updates, offline,
+                                 # sizes 320×568 and 390×844 in light and dark
+node scripts/test-phone.mjs      # emulated iPhone (390×844, 375×667) and Android (412×915), touch only: every screen, install help,
+                                 # safe areas, installed mode, landscape, text at 130 %, updates, offline
+npm run smoke                    # after a release is live: the live site on the emulated iPhone and Android
 ```
+CI (`.github/workflows/test.yml`, the skeleton's file unchanged) runs the kit check and `npm test` on Ubuntu with Google Chrome on every push.
+What only a real phone can confirm is in [PHONE-CHECK.md](PHONE-CHECK.md).
+
+## The RV Labs kit
+`kit/` is a copy of the kit in grojasv/rvlabs-skeleton (`docs/KIT.md` there). **Never edit it here**: change the kit in the skeleton, then
+`node scripts/sync.mjs ../school-menu` from the skeleton, add any new kit file to `index.html` and `SHELL` in `sw.js`, and release.
+- What the app passes it: `Kit.config` (id, name, version, prefix `school-menu`, Gus's bubble and toast), `Kit.strings` (the install help in this
+  app's words, the backup note), `Kit.i18n` (CA first and the default), `Kit.footer.mount`, `Kit.news`, `Kit.update`, `Kit.backup.start({ describe })`,
+  `Kit.season.start()`, `Kit.secrets.start({ mascot: '#heroMascot', line })`. `App.busy(on)` is `Kit.update.busy`.
+- App-owned around it: the Menú Mellis language migration (and the rename news for those families), Gus's toast, `data/lines.json` (with the
+  `secret` pool), the costume anchors in `app.json`, and the kit's look through `style.css`.
+- **Costumes** (`app.json` `costume`): the hats replace the chef's hat (`mode: replace`, `hide: .mascot-hat`) and sit on the rim, following the
+  hat's lift and tilt per pose; the Sant Jordi rose goes into `.mascot-hat` (`mode: on`); summer sunglasses go on the eyes, except in the
+  `holiday` pose, which has its own (there `eyes: null`, so he holds an ice lolly). Check with `node kit/tools/costumes.mjs --out /tmp/c.png` and look.
+- **Backup** keeps every key under the prefix except `lastVersion` (and the kit's `backupAt`): today the language and the news seen.
 
 ## Images
 ```bash

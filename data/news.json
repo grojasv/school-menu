@@ -1,5 +1,16 @@
 [
   {
+    "id": 6,
+    "version": "1.1.0",
+    "date": "2026-12-05",
+    "emoji": "🎅",
+    "text": {
+      "ca": "En Gus es vesteix per a cada festa: per Nadal porta barret de Pare Noel. A «Més», al peu de la pàgina, pots desar una còpia de les teves dades. I en Gus amaga algun secret… prova de fer-li pessigolles.",
+      "es": "Gus se viste para cada fiesta: por Navidad lleva gorro de Papá Noel. En «Más», al pie de la página, puedes guardar una copia de tus datos. Y Gus esconde algún secreto… prueba a hacerle cosquillas.",
+      "en": "Gus dresses up for every holiday: for Christmas he wears a Santa hat. Under “More” at the bottom of the page you can save a copy of your data. And Gus keeps a secret or two… try tickling him."
+    }
+  },
+  {
     "id": 5,
     "version": "1.0.0",
     "date": "2026-12-05",

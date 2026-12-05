@@ -59,8 +59,9 @@ async function test(name, { width = 390, height = 844, dark = false, motion = 'n
       for (const [k, v] of Object.entries(s || {})) localStorage.setItem(`${id}.${k}`, JSON.stringify(v));
       for (const [k, v] of Object.entries(r || {})) localStorage.setItem(k, v);
     }
-    const probe = () => { // the first frame with a document (the fixed clock can run a frame before <html> exists)
-      if (!document.documentElement) { requestAnimationFrame(probe); return; }
+    const probe = () => { // the first frame that shows the app's top bar (a frame can run before <html> exists, or while the
+      // blocking kit/intro.js in <head> still loads: nothing of the app is painted then)
+      if (!document.documentElement || !document.querySelector('.top')) { requestAnimationFrame(probe); return; }
       const top = document.querySelector('.top');
       window.__firstFrame = { intro: document.documentElement.classList.contains('intro'), shown: !!top && getComputedStyle(top).visibility !== 'hidden' };
     };
@@ -215,9 +216,13 @@ await test('languages: the choice saved by Menú Mellis is moved to the new key,
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'the old choice wins over the phone\'s language');
   assert.equal(await stored(page, 'lang'), 'en', 'saved under school-menu.lang');
   assert.equal(await page.evaluate(() => localStorage.getItem('menu-mellis.lang')), null, 'the old key is gone');
-  assert.match(await text(page, '.news-card'), /Menú Mellis is now School Menu/, 'the rename news shows');
+  assert.equal(await stored(page, 'newsSeen'), 4, 'the news since Menú Mellis count as unseen, the rename included');
+  assert.ok(await page.locator('.news-card').isVisible(), 'the news card shows');
   assert.equal(await page.locator('.foot .dot').count(), 1);
-  await page.reload();
+  await page.locator('.news-card').click();
+  await page.locator('.news li').first().waitFor();
+  assert.match(await page.locator('.news').innerText(), /Menú Mellis is now School Menu/, 'the rename news is there');
+  await page.goto(URL_);
   await page.locator('#day .card').first().waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'still English after the migration');
 });

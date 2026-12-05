@@ -2,6 +2,18 @@
 
 All notable changes to School Menu (called Menú Mellis until 0.7.3). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or monthly data = patch.
 
+## [1.1.0] - 2026-12-05
+### Added
+- **Costumes:** Gus dresses up for the season, by the phone's date: a Santa hat in place of his chef's hat from 1 December to 6 January, a party hat on New Year's Day and on the app's birthday (22 October, when Menú Mellis first went live), a witch hat for Halloween, a rose in his chef's hat on Sant Jordi, and sunglasses in July and August (on a day off, when he already wears his own, he holds an ice lolly instead). `?season=christmas` (or any season, or `none`) forces one.
+- **Your data:** a "More" link in the footer opens "Your data": export a copy to a file (the share sheet on a phone, a download elsewhere) and import it back on another phone. The app keeps very little, and says so: the language and which news you have seen.
+- **Secrets:** Gus has a few. Hints for the curious: try tapping him a lot, or a long press on the version in the footer (the Konami code works on a keyboard). Never while the app is busy; with reduce motion nothing moves.
+- `scripts/test-phone.mjs` (in `npm test`): the main journeys on an emulated iPhone (390×844 and 375×667) and Android phone (412×915) by touch only, install help, safe areas, installed mode, landscape, big text, updates and offline. `npm run smoke` checks the live site the same way. `docs/PHONE-CHECK.md`: what only a real phone can confirm.
+
+### Changed
+- **On the RV Labs kit** (`kit/`, a vendored copy of the shared kit 1.0.0 from rvlabs-skeleton, checked by `kit/tools/check.mjs`): the intro, the update flow, the install button, the languages, What's new, the changelog and the footer now run on the kit instead of this app's own copies. They look and work as before; the install help keeps its own words.
+- **`app.json`** says what the app is (names, colours, languages, the costume anchors, what the backup keeps); `node kit/tools/app-json.mjs` checks that the page tags, the manifest and the README header agree with it (`npm test` runs it). The only visible text change: the README pitch takes the curly apostrophe the link preview already had.
+- The footer line wraps between its parts on a narrow phone, never inside "RV Labs".
+
 ## [1.0.0] - 2026-12-05
 ### Changed
 - **New name: School Menu.** The repo is now `grojasv/school-menu` and the app lives at **https://grojasv.github.io/school-menu/**. The old address (`/menu-mellis/`) no longer works: anyone who installed the app must open the new address and install it again. Titles, the manifest, the docs, the watcher, `/update-menu`, the user agent and the cache all use the new name.
