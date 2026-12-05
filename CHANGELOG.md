@@ -2,6 +2,11 @@
 
 All notable changes to School Menu (called Menú Mellis until 0.7.3). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or monthly data = patch.
 
+## [1.3.1] - 2026-12-05
+### Changed
+- **Kit 1.3.1** (from 1.3.0), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).
+- Service worker cache `school-menu-1.3.1`.
+
 ## [1.3.0] - 2026-12-05
 ### Added
 - **Gus's jingle**, a cheerful kitchen bell (app.json `sound`: `bell` timbre, `E6:0.5 E6:0.5 r:0.5 C6:0.25 D6:0.25 E6:0.25 G6:0.25 C7:1.5` at 184 bpm, about 1.3 s: ding ding, then a quick run up to the high C, like an order called from the kitchen pass), played by the kit's `kit/sound.js` when Gus is tapped; his poke line waits for it to end, so the voice never talks over the bell. A soft `notice` ding when "read it to me" starts, then Gus talks. Nothing else sounds: changing the day, the language, share, mute and every other button stay silent, and the secret and the party bring no sound of their own. On Android a short vibration comes with the same moments. The one mute silences the bell, the ding and the vibration too; nothing sounds before the first tap.
