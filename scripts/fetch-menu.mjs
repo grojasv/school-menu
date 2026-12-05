@@ -18,7 +18,7 @@ export async function get(url, tries = 3) {
     const t0 = Date.now();
     try {
       const r = await fetch(url, { signal: AbortSignal.timeout(30_000),
-        headers: { 'user-agent': 'menu-mellis (+https://github.com/grojasv/menu-mellis)' } });
+        headers: { 'user-agent': 'school-menu (+https://github.com/grojasv/school-menu)' } });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const buf = Buffer.from(await r.arrayBuffer());
       console.error(`GET ${url} → ${r.status}, ${buf.length} bytes, ${Date.now() - t0} ms`);
@@ -78,7 +78,7 @@ export function processedIn(sha256) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const i = process.argv.indexOf('--out');
-  const out = i > 0 ? process.argv[i + 1] : join(tmpdir(), `menu-mellis-${Date.now()}`);
+  const out = i > 0 ? process.argv[i + 1] : join(tmpdir(), `school-menu-${Date.now()}`);
   if (!existsSync(out)) mkdirSync(out, { recursive: true });
 
   const url = await findMenuUrl();

@@ -3,6 +3,7 @@
 // adds it to data/index.json and validates everything.
 //
 //   node scripts/build-month.mjs data/src/2026-10.json
+//   import { buildMonth } from './build-month.mjs'   the pure part, tested in scripts/test.mjs
 //
 // Source format (written by Claude from the PDF, see CLAUDE.md):
 //   { month, source: { url, sha256, processedAt },
@@ -39,7 +40,7 @@ const EMOJI = [
   ['patates', '🥔'], ['pastanaga', '🥕'],
   ['fruita triturada', '🍏'], ['iogurt', '🥛'], ['fruita', '🍎'], ['pa integral', '🍞'], ['sense pa', '🚫'],
 ];
-const warnings = [];
+let warnings = [];
 function emojiFor(ca) {
   const s = ca.toLowerCase();
   let best = null;
@@ -53,7 +54,7 @@ function emojiFor(ca) {
 }
 
 const clone = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
-const fail = (msg) => { console.error(`✖ ${msg}`); process.exit(1); };
+const fail = (msg) => { throw new Error(msg); };
 
 function mergeDish(base, over, where) {
   if (over === null) return null;
@@ -135,42 +136,51 @@ function expand(id, days, general, dinnerMode) {
   return out;
 }
 
+// The month's data file from its source: { data, warnings }. Throws on a source it cannot build.
+//   canonical: the variant ids of data/variants.json, in order.
+export function buildMonth(src, canonical) {
+  warnings = [];
+  const defined = ['general', ...Object.keys(src.variants || {})];
+  const missing = canonical.filter((id) => !defined.includes(id));
+  const unknown = defined.filter((id) => !canonical.includes(id));
+  if (missing.length || unknown.length) {
+    fail(`variants don't match data/variants.json — missing: [${missing.join(', ')}], unknown: [${unknown.join(', ')}]`);
+  }
+  const general = normalizeGeneral(src);
+  const variants = {};
+  for (const id of canonical) {
+    const mode = id === 'general' ? 'page' : src.variants[id].dinner;
+    if (!['page', 'general', 'none'].includes(mode)) fail(`${id}: dinner must be "page", "general" or "none"`);
+    variants[id] = { days: expand(id, resolveVariant(id, src, general), general, mode) };
+  }
+  return { data: { month: src.month, source: src.source, variants }, warnings: [...new Set(warnings)] };
+}
+
 // ---- main ----
-const srcPath = process.argv[2];
-if (!srcPath) fail('usage: node scripts/build-month.mjs data/src/YYYY-MM.json');
-const src = JSON.parse(readFileSync(srcPath, 'utf8'));
-const canonical = JSON.parse(readFileSync(join(ROOT, 'data/variants.json'), 'utf8')).map((v) => v.id);
+if (import.meta.url === `file://${process.argv[1]}`) {
+  try {
+    const srcPath = process.argv[2];
+    if (!srcPath) fail('usage: node scripts/build-month.mjs data/src/YYYY-MM.json');
+    const src = JSON.parse(readFileSync(srcPath, 'utf8'));
+    const canonical = JSON.parse(readFileSync(join(ROOT, 'data/variants.json'), 'utf8')).map((v) => v.id);
+    const { data, warnings: warned } = buildMonth(src, canonical);
+    const outPath = join(ROOT, 'data', `${src.month}.json`);
+    // Minified: ~350 KB → ~14 KB gzipped on Pages. Review changes in data/src instead.
+    writeFileSync(outPath, JSON.stringify(data) + '\n');
 
-const defined = ['general', ...Object.keys(src.variants || {})];
-const missing = canonical.filter((id) => !defined.includes(id));
-const unknown = defined.filter((id) => !canonical.includes(id));
-if (missing.length || unknown.length) {
-  fail(`variants don't match data/variants.json — missing: [${missing.join(', ')}], unknown: [${unknown.join(', ')}]`);
+    const indexPath = join(ROOT, 'data/index.json');
+    const index = JSON.parse(readFileSync(indexPath, 'utf8'));
+    index.months = [...new Set([...index.months, src.month])].sort();
+    writeFileSync(indexPath, JSON.stringify(index) + '\n');
+
+    for (const w of warned) console.warn(`⚠ ${w}`);
+    const errors = validateAll(ROOT);
+    if (errors.length) { errors.forEach((e) => console.error(`✖ ${e}`)); process.exit(1); }
+
+    const days = Object.keys(data.variants.general.days).length;
+    const changed = Object.entries(data.variants).map(([id, v]) =>
+      `${id}: ${Object.values(v.days).flatMap((d) => d.courses).filter((c) => c.changed).length} changed`);
+    console.log(`✔ wrote data/${src.month}.json (${days} days × ${canonical.length} variants)`);
+    if (changed.length > 1) console.log(`  ${changed.slice(1).join(' · ')}`);
+  } catch (e) { console.error(`✖ ${e.message}`); process.exit(1); }
 }
-
-const general = normalizeGeneral(src);
-const variants = {};
-for (const id of canonical) {
-  const mode = id === 'general' ? 'page' : src.variants[id].dinner;
-  if (!['page', 'general', 'none'].includes(mode)) fail(`${id}: dinner must be "page", "general" or "none"`);
-  variants[id] = { days: expand(id, resolveVariant(id, src, general), general, mode) };
-}
-
-const data = { month: src.month, source: src.source, variants };
-const outPath = join(ROOT, 'data', `${src.month}.json`);
-// Minified: ~350 KB → ~14 KB gzipped on Pages. Review changes in data/src instead.
-writeFileSync(outPath, JSON.stringify(data) + '\n');
-
-const indexPath = join(ROOT, 'data/index.json');
-const index = JSON.parse(readFileSync(indexPath, 'utf8'));
-index.months = [...new Set([...index.months, src.month])].sort();
-writeFileSync(indexPath, JSON.stringify(index) + '\n');
-
-for (const w of [...new Set(warnings)]) console.warn(`⚠ ${w}`);
-const errors = validateAll(ROOT);
-if (errors.length) { errors.forEach((e) => console.error(`✖ ${e}`)); process.exit(1); }
-
-const changed = Object.entries(variants).map(([id, v]) =>
-  `${id}: ${Object.values(v.days).flatMap((d) => d.courses).filter((c) => c.changed).length} changed`);
-console.log(`✔ wrote data/${src.month}.json (${Object.keys(general).length} days × ${canonical.length} variants)`);
-console.log(`  ${changed.slice(1).join(' · ')}`);

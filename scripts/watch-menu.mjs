@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Daily watcher (GitHub Action): if the menu PDF link on the CIDE page isn't one the site already has, open (or
+// Watcher (GitHub Action, first and last 3 days of each month): if the menu PDF link on the CIDE page isn't one the site already has, open (or
 // update) one "menu-pdf" issue so Guille runs /update-menu. If it is, close any leftover open issue.
 // Loads only the page, never the PDF: cide.es blocks GitHub's servers after their first request. So a PDF replaced
 // under the same URL is not detected (the school has so far uploaded changes under new names, e.g. "-modificat").
@@ -48,8 +48,8 @@ const body = [
   `- Page: ${PAGE}`,
   `- Found: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`,
   '',
-  '**To publish it:** open Claude Code in `~/lab/menu-mellis` and run `/update-menu`.',
-  'It downloads this PDF, reads every page, builds and validates the data, and asks before pushing.',
+  '**To publish it:** open Claude Code in `~/Lab/school-menu` and run `/update-menu`.',
+  'It downloads this PDF, reads the general menu pages, builds and validates the data, then commits and pushes a new release.',
 ].join('\n');
 
 const same = open.find((i) => i.body.includes(`- PDF: ${url}\n`));

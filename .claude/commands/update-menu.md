@@ -1,9 +1,10 @@
 ---
-description: Read the new CIDE menu PDF and publish it to Menú Mellis (download, read all pages, build, validate, commit, push)
+description: Read the new CIDE menu PDF and publish it to School Menu (download, read the general menu pages, build, validate, release, push)
 argument-hint: "[--force] (re-read even if this PDF was already processed)"
 ---
 
-Update Menú Mellis from the school's current menu PDF. Data format and rules are in `CLAUDE.md` — read it first.
+Update School Menu from the school's current menu PDF. Data format and rules are in `CLAUDE.md` and `docs/DEVELOPMENT.md`:
+read them first. Needs Node 22+ and `npm install` once (pdf-lib and pdfjs-dist for the split, playwright-core for the tests).
 
 ## 1. Fetch
 ```bash
@@ -16,9 +17,9 @@ node scripts/fetch-menu.mjs --out <scratch dir>/menu
 
 ## 2. Split and map pages
 ```bash
-uv run --with pypdf python -I scripts/split-pdf.py <menu.pdf> <scratch dir>/menu/pages
+node scripts/split-pdf.mjs <menu.pdf> <scratch dir>/menu/pages
 ```
-- Read the month from the page headers (e.g. `NOVEMBRE 2026` → `2026-11`).
+- It prints one line per page: file, title, month line. Read the month from the headers (`DESEMBRE 2026` → `2026-12`).
 - Find the general menu's two pages by title (`pdfTitle` CA and `pdfTitleEs` ES in `data/variants.json`). Only the
   general menu is published; ignore every other page. Either page missing → **stop and ask Guille**.
 
@@ -39,12 +40,14 @@ Read each `pNN.pdf` and look at the page image; don't parse the extracted text (
 
 ## 5. Check
 - Spot-check 5 random days against the page images (`node -e` on `data/YYYY-MM.json`).
-- Look at the page in the browser: `python3 -m http.server` and open today (or the month's first school day) and
-  the day with the longest dinner idea, at 320×568.
+- Look at the app: `npm start`, open http://localhost:8765/ at 320×568 on the month's first school day and on the day
+  with the longest dinner idea (the day arrows walk there).
 
-## 6. Publish
-- `CHANGELOG.md`: patch version, "Data: <month> menu (<PDF filename>)" + anything notable (ES/CA disagreements,
-  new dishes, mid-month changes).
+## 6. Release and publish
+- A monthly data refresh is a **patch** release, in one commit: a new `## [x.y.z] - YYYY-MM-DD` section on top of
+  `CHANGELOG.md` ("Data: <month> menu (<PDF filename>)" + anything notable: ES/CA disagreements, new dishes,
+  mid-month changes), `VERSION` in `app.js`, `CACHE` in `sw.js` (`school-menu-x.y.z`). No `data/news.json` line for data.
+- `npm test` must pass (it checks that the three versions match).
 - Commit (repo git config, noreply email) and push without asking (Guille's call, November 2026); then show Guille
   a short summary (month, days, holidays/no-class days, disagreements, anything odd). Questions about new or
   dropped menus or unclear data still stop the run before this step.
