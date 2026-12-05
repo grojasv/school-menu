@@ -1,0 +1,198 @@
+// The one screen: a day's school lunch (one emoji and one colour per course) and the dinner idea, with Gus and his line
+// on top. Opens on today, or on the next school day (a weekend opens on Monday). ‹ › arrows, keyboard arrows and a
+// swipe move between days, across months. Past the last loaded day: "this menu isn't loaded yet" and the official PDF.
+// The rules are in menu.js (pure, tested); the motion is in fx.js.
+(() => {
+  const { T, t, esc, $, view, routes, acts } = App;
+  const SCHOOL_PAGE = 'https://www.cide.es/espai-migdia-menjadors/';
+  // Only the general menu is published; ?menu=<id> still picks another variant if the data has one.
+  const VARIANT = new URLSearchParams(location.search).get('menu') || 'general';
+
+  Object.assign(T, {
+    today: { ca: 'Avui', es: 'Hoy', en: 'Today' },
+    tomorrow: { ca: 'Demà', es: 'Mañana', en: 'Tomorrow' },
+    yesterday: { ca: 'Ahir', es: 'Ayer', en: 'Yesterday' },
+    lunch: { ca: 'Per dinar', es: 'Para comer', en: 'For lunch' },
+    dinner: { ca: 'I per sopar…', es: 'Y para cenar…', en: 'And for dinner…' },
+    holiday: { ca: 'Festiu, no hi ha escola', es: 'Festivo, no hay cole', en: 'Holiday, no school' },
+    noClasses: { ca: 'No hi ha classes', es: 'No hay clases', en: 'No classes today' },
+    holidayTitle: { ca: 'Festa!', es: '¡Fiesta!', en: 'Day off!' },
+    noClassesTitle: { ca: 'A casa!', es: '¡En casa!', en: 'Home day!' },
+    missing: { ca: 'Aquest menú encara no està carregat.', es: 'Este menú aún no está cargado.', en: 'This menu isn’t loaded yet.' },
+    openPdf: { ca: 'Obre el menú oficial', es: 'Abre el menú oficial', en: 'Open the official menu' },
+    menuError: { ca: 'No s’ha pogut carregar el menú.', es: 'No se ha podido cargar el menú.', en: 'Couldn’t load the menu.' },
+    fromGeneral: { ca: 'Del menú general', es: 'Del menú general', en: 'From the general menu' },
+    pdf: { ca: 'PDF oficial', es: 'PDF oficial', en: 'Official PDF' },
+    share: { ca: 'Comparteix el menú', es: 'Comparte el menú', en: 'Share the menu' },
+    shareDinner: { ca: 'Per sopar', es: 'Para cenar', en: 'For dinner' },
+    copied: { ca: 'Menú copiat! Enganxa’l on vulguis.', es: '¡Menú copiado! Pégalo donde quieras.', en: 'Menu copied! Paste it anywhere.' },
+    prevDay: { ca: 'Dia anterior', es: 'Día anterior', en: 'Previous day' },
+    nextDay: { ca: 'Dia següent', es: 'Día siguiente', en: 'Next day' },
+    days: { ca: 'Dies', es: 'Días', en: 'Days' },
+  });
+
+  let days = [];          // [{ key, day, source }], sorted
+  let variantName = null; // { ca, es, en } from data/variants.json
+  let pos = 0;            // index into days; days.length = "next month not loaded yet"
+  let today = Menu.todayKey();
+  let failed = false;
+  let moodNow = null;     // { line, pose } of the day on screen
+
+  App.before(async () => {
+    try {
+      const get = (u) => fetch(`data/${u}`, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
+      const [index, variants] = await Promise.all([get('index.json'), get('variants.json')]);
+      variantName = (variants.find((v) => v.id === VARIANT) || variants[0]).name;
+      days = Menu.collect(await Promise.all(index.months.map((m) => get(`${m}.json`))), VARIANT);
+      pos = Menu.startPos(days, today);
+    } catch { failed = true; }
+  });
+
+  const monthName = (key) => App.dateFmt(key, { month: 'long', year: 'numeric' });
+  const dayName = (key) => App.dateFmt(key, { weekday: 'long', day: 'numeric', month: 'long' });
+
+  function dishList(items, withRoles) {
+    return `<ol class="dishes">${items.map((c, i) => `
+      <li class="${withRoles ? c.role : ''}" style="--i:${i}"><span class="e" aria-hidden="true">${c.emoji}</span>
+      <span class="t"><span class="name">${esc(t(c.text))}</span>${c.note ? `<small>${esc(t(c.note))}</small>` : ''}</span></li>`).join('')}</ol>`;
+  }
+  const pdfButton = () => `<a class="btn" href="${SCHOOL_PAGE}" target="_blank" rel="noopener">${esc(t('openPdf'))} ↗</a>`;
+
+  routes.home = {
+    render() {
+      view.innerHTML = `
+        <nav class="daybar" aria-label="${esc(t('days'))}">
+          <button type="button" class="arrow" id="prev" data-act="day" data-step="-1" aria-label="${esc(t('prevDay'))}">‹</button>
+          <div class="daytitle"><span class="rel" id="rel"></span><span class="date" id="date"></span></div>
+          <button type="button" class="arrow" id="next" data-act="day" data-step="1" aria-label="${esc(t('nextDay'))}">›</button>
+        </nav>
+        <section class="hero">
+          <button type="button" class="mascot" id="heroMascot" data-act="mascot" aria-label="${esc(t('mascotLabel'))}"></button>
+          <p class="bubble" id="bubble"></p>
+        </section>
+        <div class="day" id="day"></div>
+        <div class="after">
+          <p class="source" id="source"></p>
+          <button type="button" class="btn share-btn" id="shareBtn" data-act="share">📤 ${esc(t('share'))}</button>
+          ${App.newsCard()}
+        </div>`;
+      show('up');
+    },
+  };
+
+  // Draws the day at `pos`: the day bar, Gus and his line, the cards. dir: 'up' (opening), 1 or -1 (a day change).
+  function show(dir) {
+    const dayEl = $('day');
+    if (!dayEl) return;
+    const entry = days[pos];
+    $('prev').disabled = failed || pos <= 0;
+    $('next').disabled = failed || pos >= days.length;
+    $('shareBtn').hidden = failed || !entry;
+    let html = '', source = '';
+    if (failed) {
+      $('rel').textContent = ''; $('date').textContent = '';
+      html = `<section class="card missing"><div class="big" aria-hidden="true">⚠️</div><p>${esc(t('menuError'))}</p>${pdfButton()}</section>`;
+      moodNow = { line: 'oops', pose: 'think' };
+    } else if (!entry) {
+      // Past the last loaded day: the next month's PDF hasn't been processed yet.
+      $('rel').textContent = '';
+      $('date').textContent = monthName(Menu.missingMonth(days, today));
+      html = `<section class="card missing"><div class="big" aria-hidden="true">🗓️</div><p>${esc(t('missing'))}</p>${pdfButton()}</section>`;
+      moodNow = Menu.mood(entry, today);
+    } else {
+      const { key, day } = entry;
+      const r = Menu.rel(today, key);
+      $('rel').textContent = r ? t(r) : '';
+      $('date').textContent = dayName(key);
+      if (day.status === 'school') {
+        html += `<section class="card lunch"><h2><span aria-hidden="true">🍽️</span> ${esc(t('lunch'))}</h2>${dishList(day.courses, true)}</section>`;
+      } else {
+        const holiday = day.status === 'holiday';
+        html += `<section class="card closed${holiday ? ' holiday' : ''}">${holiday ? App.fx.confetti() : ''}
+          <div class="big" aria-hidden="true">${holiday ? '🎉' : '🏠'}</div>
+          <h2>${esc(t(holiday ? 'holidayTitle' : 'noClassesTitle'))}</h2><p>${esc(t(holiday ? 'holiday' : 'noClasses'))}</p></section>`;
+      }
+      if (day.dinner) {
+        const from = day.dinner.fromGeneral ? `<p class="from">${esc(t('fromGeneral'))}</p>` : '';
+        html += `<section class="card dinner" style="--c:1"><h2><span aria-hidden="true">🌙</span> ${esc(t('dinner'))}</h2>${dishList(day.dinner.items, false)}${from}</section>`;
+      }
+      source = `${esc(t(variantName))} · <a href="${esc(entry.source.url)}" target="_blank" rel="noopener">${esc(t('pdf'))} ↗</a>`;
+      moodNow = Menu.mood(entry, today);
+    }
+    dayEl.innerHTML = html;
+    $('source').innerHTML = source;
+    $('heroMascot').innerHTML = App.mascot(moodNow.pose);
+    App.say(moodNow.line);
+    if (dir) App.fx.dayIn(dayEl, dir);
+  }
+
+  function go(step) {
+    const next = Math.min(days.length, Math.max(0, pos + step));
+    if (failed || next === pos) { App.fx.springBack($('day')); return; }
+    pos = next;
+    App.fx.dayOut($('day'), step, () => show(step));
+  }
+
+  acts.day = (el) => go(Number(el.dataset.step));
+  let poseBack = 0;
+  acts.mascot = (el) => {
+    App.fx.wiggle(el);
+    App.say('poke', null, { pose: 'cheer' });
+    clearTimeout(poseBack);
+    poseBack = setTimeout(() => { if ($('heroMascot') && moodNow) $('heroMascot').innerHTML = App.mascot(moodNow.pose); }, 2400);
+  };
+  acts.share = async () => {
+    const entry = days[pos];
+    if (!entry) return;
+    const text = Menu.shareText(entry.day, {
+      head: `🍽️ ${App.NAME} · ${$('date').textContent}`, t,
+      labels: { holiday: t('holiday'), noClasses: t('noClasses'), dinner: t('shareDinner') },
+    });
+    const url = location.origin + location.pathname;
+    if (navigator.share) {
+      try { await navigator.share({ title: App.NAME, text, url }); } catch { /* closed the share sheet */ }
+      return;
+    }
+    try { await navigator.clipboard.writeText(`${text}\n\n${url}`); App.toast(t('copied'), { pose: 'cheer' }); } catch { /* no clipboard */ }
+  };
+  document.addEventListener('intro-end', () => App.fx.dayIn($('day'), 'up'));
+
+  // ---------- keyboard and swipe, on the main screen only ----------
+  const onHome = () => App.current === 'home' && !document.documentElement.classList.contains('intro');
+  document.addEventListener('keydown', (e) => {
+    if (!onHome() || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft') go(-1);
+    if (e.key === 'ArrowRight') go(1);
+  });
+  // A horizontal swipe anywhere on the page; the day follows the finger.
+  let touch = null;
+  document.addEventListener('touchstart', (e) => {
+    if (!onHome()) return;
+    const p = e.changedTouches[0];
+    touch = { x: p.clientX, y: p.clientY, drag: false };
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!touch) return;
+    const p = e.changedTouches[0];
+    const dx = p.clientX - touch.x, dy = p.clientY - touch.y;
+    if (!touch.drag && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) touch.drag = true;
+    if (touch.drag) App.fx.drag($('day'), dx, dx < 0 ? $('next').disabled : $('prev').disabled);
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!touch) return;
+    const p = e.changedTouches[0];
+    const dx = p.clientX - touch.x, dy = p.clientY - touch.y, { drag } = touch;
+    touch = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+    else if (drag) App.fx.springBack($('day'));
+  }, { passive: true });
+  document.addEventListener('touchcancel', () => { if (touch?.drag) App.fx.springBack($('day')); touch = null; });
+
+  // Back to the right day when the app comes back to the screen on a later date.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || Menu.todayKey() === today) return;
+    today = Menu.todayKey();
+    pos = Menu.startPos(days, today);
+    if (App.current === 'home') show();
+  });
+})();

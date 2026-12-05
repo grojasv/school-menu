@@ -1,0 +1,57 @@
+[
+  {
+    "id": 5,
+    "version": "1.0.0",
+    "date": "2026-12-05",
+    "emoji": "🍲",
+    "text": {
+      "ca": "Menú Mellis ara es diu School Menu i té mascota nova: en Gus, una olla amb barret de xef que et diu què toca cada dia. Nova adreça: grojasv.github.io/school-menu. Si tenies l’app instal·lada, obre la nova adreça i torna-la a instal·lar.",
+      "es": "Menú Mellis ahora se llama School Menu y tiene mascota nueva: Gus, una olla con gorro de chef que te dice qué toca cada día. Nueva dirección: grojasv.github.io/school-menu. Si tenías la app instalada, abre la nueva dirección e instálala otra vez.",
+      "en": "Menú Mellis is now School Menu, with a new mascot: Gus, a little pot in a chef’s hat who tells you what’s on each day. New address: grojasv.github.io/school-menu. If you had the app installed, open the new address and install it again."
+    }
+  },
+  {
+    "id": 4,
+    "version": "0.7.0",
+    "date": "2026-11-02",
+    "emoji": "📤",
+    "text": {
+      "ca": "Comparteix el menú del dia per WhatsApp o Missatges amb un sol botó. I els botons CA, ES i EN són més grans.",
+      "es": "Comparte el menú del día por WhatsApp o Mensajes con un solo botón. Y los botones CA, ES y EN son más grandes.",
+      "en": "Share the day’s menu on WhatsApp or Messages with one button. And the CA, ES and EN buttons are bigger."
+    }
+  },
+  {
+    "id": 3,
+    "version": "0.5.0",
+    "date": "2026-10-22",
+    "emoji": "📲",
+    "text": {
+      "ca": "Instal·la el menú com una app al mòbil. També funciona sense connexió.",
+      "es": "Instala el menú como una app en el móvil. También funciona sin conexión.",
+      "en": "Install the menu as an app on your phone. It works offline too."
+    }
+  },
+  {
+    "id": 2,
+    "version": "0.4.0",
+    "date": "2026-10-22",
+    "emoji": "🎨",
+    "text": {
+      "ca": "Un aspecte nou: un color per a cada plat, dies que entren botant quan llisques i confeti els dies de festa.",
+      "es": "Un aspecto nuevo: un color para cada plato, días que entran botando al deslizar y confeti los días de fiesta.",
+      "en": "A new look: one colour per course, days that bounce in when you swipe, and confetti on holidays."
+    }
+  },
+  {
+    "id": 1,
+    "version": "0.1.0",
+    "date": "2026-10-22",
+    "emoji": "🍽️",
+    "text": {
+      "ca": "El dinar del menjador de cada dia al mòbil, amb una idea per sopar, en català, castellà i anglès.",
+      "es": "La comida del comedor de cada día en el móvil, con una idea para cenar, en catalán, castellano e inglés.",
+      "en": "Each day’s school lunch on your phone, with a dinner idea, in Catalan, Spanish and English."
+    }
+  }
+]

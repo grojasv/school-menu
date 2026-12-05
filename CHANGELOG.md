@@ -1,23 +1,45 @@
 # Changelog
 
-All notable changes to Menú Mellis. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or monthly data = patch.
+All notable changes to School Menu (called Menú Mellis until 0.7.3). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or monthly data = patch.
 
-## [0.7.3] — 2026-12-01
+## [1.0.0] - 2026-12-05
+### Changed
+- **New name: School Menu.** The repo is now `grojasv/school-menu` and the app lives at **https://grojasv.github.io/school-menu/**. The old address (`/menu-mellis/`) no longer works: anyone who installed the app must open the new address and install it again. Titles, the manifest, the docs, the watcher, `/update-menu`, the user agent and the cache all use the new name.
+- **New mascot: Gus**, a little tomato-red cooking pot in a chef's hat (`mascot.js`, inline SVG, poses idle, cheer, holiday with sunglasses, and think). He replaces the Mellis twins, which belonged to Laboratorio Mellis. New icons, favicon and link preview drawn from him.
+- New colours around Gus: cream, tomato red and teal. Still big type, one food emoji and one colour per course, light and dark. System rounded fonts instead of Fredoka from Google Fonts, so the first paint needs no third party.
+- The language buttons, the share button and the install button work as before; CA stays the default language. The saved language moves from `menu-mellis.lang` to `school-menu.lang` (read once, then removed).
+- On the RV Labs skeleton's shell: one `App` core, effects in `fx.js`, the pure rules in `menu.js`.
+
+### Added
+- **Gus talks:** a speech bubble over the menu with a line for today, the weekend, a holiday, a day with no classes, a day ahead or behind, and a menu not loaded yet (`data/lines.json`, CA/ES/EN). Tap him for more.
+- **The intro:** Gus drops in and the name pops in, about 2 seconds, once per app open. A tap skips it, `?intro` forces it, the phone's reduce-motion setting turns it off.
+- **What's new** for families (`data/news.json`, CA/ES/EN) and this changelog, both inside the app, from the footer. A red dot marks news you have not seen.
+- **Footer:** the version, What's new and a quiet link to RV Labs (https://rvlabs.app/).
+- **Updates:** the app checks for a new version whenever it comes back to the screen, and reloads once when one takes over. The service worker's cache is named after the version (`school-menu-1.0.0`) and the install also caches the month files.
+- Link preview (`icons/og.png`, og and twitter tags), a PNG favicon fallback and its own maskable icon.
+- Tooling on Node and Google Chrome only: `npm test` (`validate.mjs` for the data, strings, lines, version and tags; `test.mjs` for the pure rules and the month build; `test-browser.mjs` in real Chrome), `npm start`, `npm run icons`, `npm run og`, `npm run shots`.
+- `docs/DEVELOPMENT.md` with the data pipeline, the monthly update and how to read the PDF.
+
+### Removed
+- `designs/`: the three look prototypes from 0.4.0 (still in git history).
+- `scripts/split-pdf.py` (needed uv and pypdf): `scripts/split-pdf.mjs` does the same with Node (pdf-lib and pdfjs-dist).
+
+## [0.7.3] - 2026-12-01
 ### Added
 - Data: December menu (`Menu-desembre-2026.pdf`), 14 school days (1–22), holidays on 7 and 8. Term ends on 22 December. One day lists two mains in one cell, kept as "A o B" (15: turkey ribs or chicken thigh). New dish: "Sopa de Nadal" (18). Fixed typos: CA "Fruta" (1), "tomàtigaamb" (3), "lleguta" (11); ES "Ensalda" (1), "fancesa" (2), "zanahoriaaceitunas" (16). No real ES/CA disagreements.
 
 ### Fixed
 - `fetch-menu.mjs` (and so the watcher) no longer fails when the school's page lists two menus at once (November and December on 1 December). It picks the PDF named after next month, else the current month (Madrid time).
 
-## [0.7.2] — 2026-11-03
+## [0.7.2] - 2026-11-03
 ### Changed
 - Data: November menu now points at the school's revised PDF (`Menu-novembre-2026-2.pdf`). The general menu is unchanged; the only difference on its pages is that the CA page's weekday names are now in Catalan.
 
-## [0.7.1] — 2026-11-03
+## [0.7.1] - 2026-11-03
 ### Changed
 - The **Watch CIDE menu** Action runs only on the first 3 and last 3 days of each month (05:00 UTC) instead of every day; the manual run still works any day.
 
-## [0.7.0] — 2026-11-02
+## [0.7.0] - 2026-11-02
 ### Added
 - "📤 Share the menu" button under the footer (CA/ES/EN): sends the day on screen (date, lunch with emoji, dinner idea and the site link) through the phone's share sheet (WhatsApp, Messages…). Without a share sheet (most desktop browsers) it copies the text instead.
 
@@ -25,7 +47,7 @@ All notable changes to Menú Mellis. Format: [Keep a Changelog](https://keepacha
 - Bigger CA / ES / EN buttons at the top (44×40 px, 16 px text), easier to tap. Still fit a 320 px-wide screen.
 - `/update-menu` commits and pushes without asking; it still stops for new/dropped menus or unclear data.
 
-## [0.6.0] — 2026-11-02
+## [0.6.0] - 2026-11-02
 ### Added
 - Data: November 2026 menu (`Menu-novembre-2026-1.pdf`), 21 school days (2–30), no holidays. Three days list two mains in one cell, kept as "A o B" (5: lasagne or cannelloni, 18: squid stew or hake-and-squid raoles, 19: chicken thigh baked or grilled).
 - ES/CA disagreements (CA followed): 16 Nov rice has allergen (9) only on the ES page; 27 Nov spaghetti is "integrales" only in ES and the ES salad has maize instead of green pepper. Fixed typos: "cosolanes", "tomàtigai", "calanbaza", "Crma", "coliclor", "aguacata".
@@ -33,13 +55,13 @@ All notable changes to Menú Mellis. Format: [Keep a Changelog](https://keepacha
 ### Removed
 - All menus except the general one. The November PDF reorganised the diet menus (15 → 22, renumbered); only the general menu is published from now on. `data/variants.json` lists just `general`, October's diet data is gone (in git history), and `/update-menu` reads only the general CA/ES pages. Old `?menu=<id>` links show the general menu.
 
-## [0.5.0] — 2026-10-22
+## [0.5.0] - 2026-10-22
 ### Added
 - Install as an app: "📲 Install the app" button under the footer (CA/ES/EN). On Android/Chrome/Edge it opens the browser's install prompt; on iPhone (and browsers without a prompt) it shows how to add it by hand (Share → Add to Home Screen). Hidden when already opened as the installed app.
 - `manifest.webmanifest` and app icons with the twins' heads on a plate (`icons/`, built by `scripts/make-icons.mjs`), also used as the favicon and iPhone home-screen icon.
 - Service worker (`sw.js`): network-first, so new months and changes show up immediately; the cache is only used offline.
 
-## [0.4.0] — 2026-10-22
+## [0.4.0] - 2026-10-22
 ### Changed
 - New look, "Laboratori": the Mellis twins' candy lab from Laboratori Mellis. Twins badge in the header, Fredoka type, chunky outlined cards, one colour per course (starter teal, main orange, side yellow, dessert pink, bread lilac), pink/purple ‹ › buttons, a starry night card for the dinner idea, and the twins cheering on holidays. Light and dark mode; lunch still fits on a 320×568 screen.
 - New CA/ES/EN headings: "Què dinen les mellis?", "I per sopar…", "Festa!" / "A casa!".
@@ -48,17 +70,17 @@ All notable changes to Menú Mellis. Format: [Keep a Changelog](https://keepacha
 ### Added
 - `designs/`: three look prototypes for the Today screen to compare (A Mercat editorial, B Laboratori with the Mellis twins, C Safata bold tiles) and a comparison page. They load the real data; the live site is unchanged.
 
-## [0.3.1] — 2026-10-22
+## [0.3.1] - 2026-10-22
 ### Fixed
 - The watcher failed on GitHub: cide.es lets a GitHub runner load one page, then blocks it (PDF download and later connections time out). It now loads only the menjador page and compares the PDF link with the site's `source.url`; the PDF is downloaded by `/update-menu` on the Mac. Limitation: a PDF replaced under the same filename isn't detected.
 - Fetches to cide.es have a 30 s timeout, 3 tries and name the failing URL; the Action prints a connection diagnosis when it fails.
 
-## [0.3.0] — 2026-10-22
+## [0.3.0] - 2026-10-22
 ### Added
 - **Watch CIDE menu** GitHub Action (`.github/workflows/watch-menu.yml`, every day 05:00 UTC + manual run): finds the menu PDF on the school page and, if it isn't in the site yet, opens one `menu-pdf` issue assigned to @grojasv with the link and "run `/update-menu`". The same issue is updated if the school replaces the PDF again; open issues are closed once the PDF is processed. No API key involved.
 - `scripts/watch-menu.mjs` (`--dry-run`, `--pretend-new` to test the issue flow; the manual run has a "pretend new" switch).
 
-## [0.2.0] — 2026-10-22
+## [0.2.0] - 2026-10-22
 ### Added
 - All 15 October menus (general, Petit CIDE, puréed, diabetic 6R/7R, gluten-, lactose-, egg-, fish- and nut-free combinations, vegetarian), read from every page of the PDF.
 - `/update-menu` Claude Code command: fetch the PDF, split it, read each page, build, validate, commit.
@@ -69,7 +91,7 @@ All notable changes to Menú Mellis. Format: [Keep a Changelog](https://keepacha
 ### Changed
 - `data/2026-10.json` is now generated and minified (~14 KB gzipped). The general menu is unchanged.
 
-## [0.1.0] — 2026-10-22
+## [0.1.0] - 2026-10-22
 ### Added
 - Today card: school lunch (emoji per dish) and the school's dinner idea, with "Today / Tomorrow / Yesterday".
 - ‹ › arrows, keyboard arrows and swipe to move between school days. Weekends open on Monday.

@@ -1,12 +1,22 @@
-// Menú Mellis service worker: makes the site installable and readable offline.
-// Network-first for everything, so a new month or a new design is never hidden behind the cache; the cache is only
-// the offline fallback. Bump CACHE when SHELL changes.
-const CACHE = 'menu-mellis-v1';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icons/icon.svg',
-  'icons/icon-192.png', 'icons/apple-touch-icon.png', 'data/index.json', 'data/variants.json'];
+// School Menu service worker: makes the app installable and usable offline.
+// Network-first for everything, so a new release or a new month is never hidden behind the cache; the cache is only the
+// offline fallback. GitHub Pages sends max-age=600, so fetches use cache: 'no-cache' (revalidate with the ETag; a 304 is cheap).
+// CACHE is named after the version (scripts/validate.mjs checks it). Each release changes this file, so the browser
+// installs the new worker, which takes over at once and deletes every older cache; app.js then reloads the page once.
+// SHELL lists every file the app needs offline (scripts/validate.mjs checks that each one exists). The month files
+// (data/YYYY-MM.json) are not listed: the install reads data/index.json and caches the months it names.
+const CACHE = 'school-menu-1.0.0';
+const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'fx.js', 'today.js', 'menu.js', 'mascot.js', 'manifest.webmanifest', 'CHANGELOG.md',
+  'icons/icon.svg', 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
+  'data/index.json', 'data/variants.json', 'data/lines.json', 'data/news.json'];
 
+const fresh = (u) => new Request(u, { cache: 'reload' });
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    .then((c) => c.addAll(SHELL.map(fresh))
+      .then(() => fetch(fresh('data/index.json'))).then((r) => r.json())
+      .then(({ months }) => c.addAll(months.map((m) => fresh(`data/${m}.json`)))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -18,9 +28,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const { request } = e;
   const url = new URL(request.url);
-  const fonts = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
-  if (request.method !== 'GET' || (url.origin !== location.origin && !fonts)) return;
-  e.respondWith(fetch(request)
+  if (request.method !== 'GET' || url.origin !== location.origin) return;
+  e.respondWith(fetch(request, { cache: 'no-cache' })
     .then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(request, copy)); }
       return res;

@@ -1,0 +1,47 @@
+{
+  "today": {
+    "ca": ["Bon profit! Avui al menjador hi ha això.", "Mmm, avui l'olla fa molt bona olor.", "Què hi ha per dinar avui? Mira!", "Sóc en Gus, i avui cuino això."],
+    "es": ["¡Buen provecho! Hoy en el comedor hay esto.", "Mmm, hoy la olla huele de maravilla.", "¿Qué hay para comer hoy? ¡Mira!", "Soy Gus, y hoy cocino esto."],
+    "en": ["Enjoy your meal! This is today's school lunch.", "Mmm, the pot smells great today.", "What's for lunch today? Take a look!", "I'm Gus, and this is what I'm cooking today."]
+  },
+  "ahead": {
+    "ca": ["Una ullada al que vindrà.", "Així serà el dinar d'aquest dia.", "Encara no és l'hora, però ja fa gana."],
+    "es": ["Un vistazo a lo que viene.", "Así será la comida de ese día.", "Aún no es la hora, pero ya da hambre."],
+    "en": ["A peek at what's coming.", "This is lunch on that day.", "Not lunchtime yet, but I'm already hungry."]
+  },
+  "past": {
+    "ca": ["Això ja es va dinar.", "Mirem enrere: aquest dia tocava això."],
+    "es": ["Esto ya se comió.", "Miramos atrás: ese día tocaba esto."],
+    "en": ["This lunch has already been eaten.", "Looking back: this was lunch that day."]
+  },
+  "weekend": {
+    "ca": ["És cap de setmana! Mira què hi ha dilluns.", "Avui no hi ha menjador. Dilluns, això!"],
+    "es": ["¡Es fin de semana! Mira qué hay el lunes.", "Hoy no hay comedor. ¡El lunes, esto!"],
+    "en": ["It's the weekend! Here's Monday's lunch.", "No school lunch today. On Monday, this!"]
+  },
+  "holiday": {
+    "ca": ["Festa! L'olla descansa i jo també.", "Sense escola no hi ha menjador. A gaudir!"],
+    "es": ["¡Fiesta! La olla descansa y yo también.", "Sin cole no hay comedor. ¡A disfrutar!"],
+    "en": ["Day off! The pot rests and so do I.", "No school means no school lunch. Enjoy!"]
+  },
+  "noClasses": {
+    "ca": ["No hi ha classes. Es dina a casa!", "Avui el menjador fa vacances."],
+    "es": ["No hay clases. ¡Se come en casa!", "Hoy el comedor se toma vacaciones."],
+    "en": ["No classes. Lunch at home!", "The school kitchen takes a break today."]
+  },
+  "missing": {
+    "ca": ["Encara no tinc aquest menú. Mira el PDF oficial.", "Aquest mes encara és a l'olla. Torna aviat!"],
+    "es": ["Aún no tengo este menú. Mira el PDF oficial.", "Este mes aún está en la olla. ¡Vuelve pronto!"],
+    "en": ["I don't have this menu yet. Check the official PDF.", "This month is still cooking. Come back soon!"]
+  },
+  "oops": {
+    "ca": ["Vaja, el menú no s'ha carregat. Prova-ho més tard."],
+    "es": ["Vaya, el menú no se ha cargado. Prueba más tarde."],
+    "en": ["Oops, the menu didn't load. Try again later."]
+  },
+  "poke": {
+    "ca": ["Ei, que em vessaràs la sopa!", "Tens gana? Jo sempre!", "Compte amb el barret, que és nou!"],
+    "es": ["¡Eh, que me vas a volcar la sopa!", "¿Tienes hambre? ¡Yo siempre!", "¡Cuidado con el gorro, que es nuevo!"],
+    "en": ["Hey, you'll spill my soup!", "Hungry? I always am!", "Careful with my hat, it's new!"]
+  }
+}

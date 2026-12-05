@@ -4,49 +4,57 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ffe9f5" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1a1530" media="(prefers-color-scheme: dark)">
-  <title>Menú Mellis</title>
+  <meta name="theme-color" content="#fff4e4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1d1620" media="(prefers-color-scheme: dark)">
+  <title>School Menu · Gus</title>
+  <meta name="description" content="En Gus, l’olla xef, et diu què es dina avui al menjador del CIDE i et proposa un sopar.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://grojasv.github.io/school-menu/">
+  <meta property="og:title" content="School Menu · Gus">
+  <meta property="og:description" content="Today’s school lunch and a dinner idea, served by Gus the chef pot.">
+  <meta property="og:image" content="https://grojasv.github.io/school-menu/icons/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="apple-mobile-web-app-title" content="Menú Mellis">
+  <meta name="apple-mobile-web-app-title" content="School Menu">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&display=swap">
+  <script>
+    // The intro is decided here, before the first paint, so the day's menu never flashes before it.
+    // Once per app open (sessionStorage), on the main screen only, never with reduce motion. ?intro forces it.
+    // fx.js reads the class and plays it; a safety timer shows the app whatever happens.
+    (function () {
+      var KEY = 'school-menu.intro', forced = /[?&]intro\b/.test(location.search), seen = true;
+      try { seen = !!sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, '1'); } catch (e) { /* private mode: no intro */ }
+      var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, hub = /^(#\/?)?$/.test(location.hash);
+      if (calm || !hub || (seen && !forced)) return;
+      var root = document.documentElement;
+      root.classList.add('intro');
+      setTimeout(function () { root.classList.remove('intro'); }, 3500);
+    })();
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top">
-    <span class="brand"><span>Menú <b>Mellis</b></span></span>
-    <div class="langs" role="group" aria-label="Language">
-      <button data-lang="ca">CA</button><button data-lang="es">ES</button><button data-lang="en">EN</button>
+    <a class="brand" href="#/"><span class="brand-head" id="brandHead" aria-hidden="true"></span><span class="brand-name">School <b>Menu</b></span></a>
+    <div class="langs" role="group" aria-label="Idioma · Idioma · Language">
+      <button type="button" data-lang="ca">CA</button><button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button>
     </div>
   </header>
 
-  <nav class="daybar">
-    <button class="arrow" id="prev" aria-label="Previous day">‹</button>
-    <div class="daytitle">
-      <span class="rel" id="rel"></span>
-      <span class="date" id="date"></span>
-    </div>
-    <button class="arrow" id="next" aria-label="Next day">›</button>
-  </nav>
-
-  <main id="day" aria-live="polite"></main>
+  <main id="view" aria-live="polite"></main>
 
   <footer class="foot" id="foot"></footer>
+  <div class="toast" id="toast" role="status" hidden></div>
 
-  <div class="actions">
-    <div class="row">
-      <button class="btn share-btn" id="shareBtn" type="button" hidden></button>
-      <button class="btn install-btn" id="installBtn" type="button" hidden></button>
-    </div>
-    <p class="share-done" id="shareDone" hidden></p>
-    <p class="install-help" id="installHelp" hidden></p>
-  </div>
-
+  <script src="mascot.js"></script>
+  <script src="menu.js"></script>
   <script src="app.js"></script>
+  <script src="fx.js"></script>
+  <script src="today.js"></script>
 </body>
 </html>

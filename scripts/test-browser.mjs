@@ -1,0 +1,402 @@
+// The app in a real browser (Google Chrome through playwright-core): node scripts/test-browser.mjs
+// Needs `npm install` once (dev tooling only: the app itself has no dependencies) and Google Chrome.
+// The clock is fixed per test (page.clock), so "today" is a known day of the real data in data/.
+// Covers: the intro (plays, never flashes the menu, a tap skips it, no replay, ?intro, reduced motion, not on a deep
+// link), the language switch and its migration from Menú Mellis's key, day navigation (arrows, keys, swipe, across
+// months), the weekend, a holiday, the "not loaded yet" card, a load error, share (sheet and copy fallback), install
+// help, the footer, What's new, the update flow and offline with a real service worker, and that nothing is cut off
+// at 320×568 and 390×844 in light and dark, with today's lunch and the arrows on screen. Any page error fails the test.
+// No sound or speech: this app has none.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { serve, ROOT } from './serve.mjs';
+
+let chromium;
+try { ({ chromium } = await import('playwright-core')); } catch { console.error('playwright-core is missing: run `npm install` first'); process.exit(1); }
+
+const appSrc = readFileSync(join(ROOT, 'app.js'), 'utf8');
+const ID = appSrc.match(/const ID = '([^']+)'/)[1];
+const STORE = appSrc.match(/const STORE = '([^']+)'/)[1]; // the storage prefix
+const VERSION = appSrc.match(/const VERSION = '([^']+)'/)[1];
+const LINES = JSON.parse(readFileSync(join(ROOT, 'data/lines.json'), 'utf8'));
+const SCHOOL_PAGE = 'https://www.cide.es/espai-migdia-menjadors/';
+let bumped = false; // the update test flips this to serve a newer sw.js
+let broken = false; // the load-error test flips this to make data/index.json fail
+const server = await serve({
+  rewrite: (file, body) => {
+    if (bumped && file === '/sw.js') return body.toString().replace(/const CACHE = '([^']+)'/, "const CACHE = '$1-next'");
+    if (broken && file === '/data/index.json') return Buffer.from('not json');
+    return body;
+  },
+});
+const URL_ = server.url;
+const browser = await chromium.launch({ channel: 'chrome' });
+
+// Days of the real data used below (Madrid time, mid-morning).
+const DAY = {
+  school: '2026-12-02T10:00:00+01:00',   // Wednesday, a school day with a dinner idea
+  saturday: '2026-11-28T10:00:00+01:00', // opens on Monday 30 November
+  holiday: '2026-12-07T10:00:00+01:00',  // Monday 7 December, FESTA
+  first: '2026-10-01T10:00:00+02:00',    // the first loaded day
+  stale: '2027-01-11T10:00:00+01:00',    // after the last loaded day (22 December)
+};
+
+let passed = 0, failed = 0;
+async function test(name, { width = 390, height = 844, dark = false, motion = 'no-preference', sw = false, locale = 'ca-ES', date = DAY.school, intro = false, setup, raw, init } = {}, fn) {
+  const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', reducedMotion: motion, locale, hasTouch: true, serviceWorkers: sw ? 'allow' : 'block' });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  if (date) await page.clock.setFixedTime(new Date(date));
+  // First load of the session: preset storage (setup: under the app's prefix, as JSON; raw: exact keys) and, unless the
+  // test is about the intro, mark it as seen. Every load: the first-paint probe records what the first frame shows.
+  await page.addInitScript(([id, s, r, introOn]) => {
+    if (!sessionStorage.getItem('test.init')) {
+      sessionStorage.setItem('test.init', '1');
+      if (!introOn) sessionStorage.setItem(`${id}.intro`, '1');
+      for (const [k, v] of Object.entries(s || {})) localStorage.setItem(`${id}.${k}`, JSON.stringify(v));
+      for (const [k, v] of Object.entries(r || {})) localStorage.setItem(k, v);
+    }
+    const probe = () => { // the first frame with a document (the fixed clock can run a frame before <html> exists)
+      if (!document.documentElement) { requestAnimationFrame(probe); return; }
+      const top = document.querySelector('.top');
+      window.__firstFrame = { intro: document.documentElement.classList.contains('intro'), shown: !!top && getComputedStyle(top).visibility !== 'hidden' };
+    };
+    requestAnimationFrame(probe);
+  }, [STORE, setup, raw, intro]);
+  if (init) await page.addInitScript(init);
+  try {
+    await fn(page, ctx);
+    assert.deepEqual(errors, [], 'page errors');
+    passed++;
+  } catch (e) { failed++; console.error(`✗ ${name} (${width}×${height}${dark ? ' dark' : ''})\n  ${e.message.split('\n').slice(0, 10).join('\n  ')}`); }
+  await ctx.close();
+}
+
+// ---------- helpers ----------
+const playing = (page) => page.evaluate(() => document.documentElement.classList.contains('intro'));
+const stored = (page, k) => page.evaluate(([id, key]) => JSON.parse(localStorage.getItem(`${id}.${key}`)), [STORE, k]);
+const text = async (page, sel) => (await page.locator(sel).innerText()).trim();
+const pose = (page) => page.locator('#heroMascot svg').getAttribute('class').then((c) => c.match(/pose-(\w+)/)[1]);
+async function open(page, url = URL_) { // open the app and wait until the menu (or a card) is drawn and the intro is over
+  await page.goto(url);
+  await page.locator('#day .card').first().waitFor();
+  await page.waitForFunction(() => !document.documentElement.classList.contains('intro') && !document.getElementById('intro'), null, { timeout: 4000 });
+}
+const dateIs = (page, s) => page.waitForFunction((x) => document.getElementById('date')?.textContent === x, s, { timeout: 3000 });
+// Nothing wider than the screen, nothing that leaves it sideways, and no text cut by its own box.
+async function fits(page, selectors, where) {
+  const bad = await page.evaluate((sels) => {
+    const out = [], W = innerWidth;
+    if (document.documentElement.scrollWidth > W + 1) out.push(`page is ${document.documentElement.scrollWidth}px wide, screen ${W}px`);
+    for (const sel of sels) {
+      const all = document.querySelectorAll(sel);
+      if (!all.length) out.push(`${sel} is missing`);
+      for (const e of all) {
+        const r = e.getBoundingClientRect();
+        if (!r.width || !r.height) continue; // hidden at this size
+        const label = `${sel} «${e.textContent.trim().slice(0, 24)}»`;
+        if (r.left < -1 || r.right > W + 1) out.push(`${label} leaves the screen (${Math.round(r.left)} to ${Math.round(r.right)})`);
+        const cs = getComputedStyle(e);
+        if (e.scrollWidth > e.clientWidth + 1 && cs.overflow !== 'visible' && cs.textOverflow !== 'ellipsis') out.push(`${label} is cut (${e.scrollWidth}px in ${e.clientWidth}px)`);
+      }
+    }
+    return out;
+  }, selectors);
+  assert.deepEqual(bad, [], where);
+}
+// The app's own rule: today's lunch readable without scrolling, and the ‹ › arrows always on screen (also scrolled down).
+async function lunchOnScreen(page, where) {
+  const r = await page.evaluate(() => {
+    scrollTo(0, 0);
+    const rows = [...document.querySelectorAll('.lunch .dishes li')], last = rows.at(-1).getBoundingClientRect();
+    const arrows = () => ['prev', 'next'].map((id) => document.getElementById(id).getBoundingClientRect()).every((b) => b.top >= 0 && b.bottom <= innerHeight);
+    const top = arrows();
+    scrollTo(0, document.documentElement.scrollHeight);
+    const scrolled = arrows();
+    scrollTo(0, 0);
+    return { lastBottom: Math.round(last.bottom), h: innerHeight, top, scrolled };
+  });
+  assert.ok(r.lastBottom <= r.h, `${where}: the last lunch course ends at ${r.lastBottom}px, the screen is ${r.h}px`);
+  assert.ok(r.top && r.scrolled, `${where}: the day arrows leave the screen (top ${r.top}, scrolled ${r.scrolled})`);
+}
+const SHELL = ['.top', '.brand', '.langs button', '.foot .ver'];
+const DAYBAR = ['.daybar', '.arrow', '.daytitle', '.date', '.hero', '.mascot', '.bubble'];
+
+// ---------- every screen at both phone sizes, light and dark ----------
+for (const [width, height] of [[320, 568], [390, 844]]) for (const dark of [false, true]) {
+  await test('screens fit: a school day, a holiday, not loaded yet, What\'s new, changelog', { width, height, dark }, async (page) => {
+    await open(page);
+    await fits(page, [...SHELL, ...DAYBAR, '.lunch', '.lunch .dishes li', '.dinner', '.dinner .dishes li', '.source', '#shareBtn', '#installBtn'], 'school day (CA)');
+    await lunchOnScreen(page, 'school day (CA)');
+    await page.locator('.langs [data-lang=en]').click();
+    await fits(page, [...SHELL, ...DAYBAR, '.lunch .dishes li', '.dinner .dishes li'], 'school day (EN)');
+    await lunchOnScreen(page, 'school day (EN)');
+    await page.clock.setFixedTime(new Date(DAY.holiday));
+    await open(page);
+    await fits(page, [...SHELL, ...DAYBAR, '.closed', '.closed h2', '.closed p'], 'holiday');
+    await page.clock.setFixedTime(new Date(DAY.stale));
+    await open(page);
+    await fits(page, [...SHELL, ...DAYBAR, '.missing', '.missing .btn'], 'not loaded yet');
+    await page.goto(`${URL_}#/news`);
+    await page.locator('.news li').first().waitFor();
+    await fits(page, [...SHELL, '.back', '.news li', '.news p'], 'What\'s new');
+    await page.locator('a[href="#/changelog"]').click();
+    await page.locator('#clog h3').first().waitFor();
+    await fits(page, [...SHELL, '#clog', '#clog li'], 'changelog');
+  });
+}
+
+// ---------- the intro ----------
+await test('intro: plays with no flash of the menu, a tap skips it, no replay, ?intro forces it, the app works after', { intro: true }, async (page) => {
+  await page.goto(URL_);
+  await page.locator('#intro').waitFor();
+  assert.ok(await playing(page), 'the intro plays when the app opens');
+  const first = await page.evaluate(() => window.__firstFrame);
+  assert.ok(first.intro && !first.shown, `the first frame hides the app (${JSON.stringify(first)})`);
+  assert.equal(await page.locator('.top').evaluate((e) => getComputedStyle(e).visibility), 'hidden', 'the app is hidden under the intro');
+  await page.mouse.click(8, 600); // a tap anywhere
+  assert.ok(!(await playing(page)), 'a tap skips the intro');
+  await page.locator('#intro').waitFor({ state: 'detached', timeout: 600 });
+  await page.reload();
+  await page.locator('#day .card').first().waitFor();
+  assert.ok(!(await playing(page)) && !(await page.locator('#intro').count()), 'a reload in the same session does not replay it');
+  await page.goto(`${URL_}?intro`);
+  await page.locator('#intro').waitFor();
+  assert.ok(await playing(page), '?intro forces the intro');
+  const t0 = Date.now();
+  await page.waitForFunction(() => !document.getElementById('intro'), null, { timeout: 3000 }); // it ends by itself
+  assert.ok(Date.now() - t0 < 2900, 'about 2 seconds');
+  await page.locator('#next').click(); // the app works after the intro: nothing left on top of it
+  await dateIs(page, 'dijous, 3 de desembre');
+});
+await test('intro: never on a deep link', { intro: true }, async (page) => {
+  await page.goto(`${URL_}#/news`);
+  await page.locator('.news li').first().waitFor();
+  assert.ok(!(await playing(page)) && !(await page.locator('#intro').count()), 'no intro outside the main screen');
+});
+await test('reduced motion: no intro even with ?intro, no confetti, days change at once', { motion: 'reduce', intro: true, date: DAY.holiday }, async (page) => {
+  await page.goto(`${URL_}?intro`);
+  await page.locator('#day .card').first().waitFor();
+  assert.ok(!(await playing(page)) && !(await page.locator('#intro').count()), 'no intro with reduced motion');
+  assert.equal(await page.locator('.confetti').count(), 0, 'no confetti with reduced motion');
+  await page.locator('#next').click();
+  assert.equal(await text(page, '#date'), 'Dimarts, 8 de desembre', 'no fly-out delay');
+});
+
+// ---------- languages ----------
+await test('languages: CA when the phone\'s language is none of the three, ES from the phone, EN by tap, remembered', { locale: 'de-DE' }, async (page) => {
+  await open(page);
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'ca', 'Catalan is the default');
+  assert.match(await text(page, '.lunch h2'), /Per dinar/);
+  await page.locator('.langs [data-lang=en]').click();
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
+  assert.match(await text(page, '.lunch h2'), /For lunch/);
+  assert.equal(await text(page, '#date'), 'Wednesday 2 December');
+  assert.equal(await page.locator('.langs [data-lang=en]').getAttribute('aria-pressed'), 'true');
+  assert.ok(LINES.today.en.includes(await text(page, '#bubble')), 'Gus speaks English');
+  await page.reload();
+  await page.locator('#day .card').first().waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'the choice is remembered');
+  await page.locator('.langs [data-lang=es]').click();
+  assert.match(await text(page, '.lunch h2'), /Para comer/);
+  assert.equal(await stored(page, 'lang'), 'es');
+});
+await test('languages: a phone in Spanish opens in Spanish', { locale: 'es-ES' }, async (page) => {
+  await open(page);
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'es');
+  assert.equal(await text(page, '#rel'), 'HOY');
+  assert.match(await text(page, '#date'), /^[Mm]iércoles, 2 de diciembre$/);
+});
+await test('languages: the choice saved by Menú Mellis is moved to the new key, and its families see the news', { locale: 'es-ES', raw: { 'menu-mellis.lang': 'en' } }, async (page) => {
+  await open(page);
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'the old choice wins over the phone\'s language');
+  assert.equal(await stored(page, 'lang'), 'en', 'saved under school-menu.lang');
+  assert.equal(await page.evaluate(() => localStorage.getItem('menu-mellis.lang')), null, 'the old key is gone');
+  assert.match(await text(page, '.news-card'), /Menú Mellis is now School Menu/, 'the rename news shows');
+  assert.equal(await page.locator('.foot .dot').count(), 1);
+  await page.reload();
+  await page.locator('#day .card').first().waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'still English after the migration');
+});
+
+// ---------- days ----------
+async function swipe(page, dx) {
+  await page.evaluate((d) => {
+    const fire = (type, x) => {
+      const t = new Touch({ identifier: 1, target: document.body, clientX: x, clientY: 400 });
+      document.body.dispatchEvent(new TouchEvent(type, { changedTouches: [t], touches: type === 'touchend' ? [] : [t], bubbles: true }));
+    };
+    fire('touchstart', 200); fire('touchmove', 200 + d / 2); fire('touchend', 200 + d);
+  }, dx);
+}
+await test('days: today first; arrows, keys and swipe move a day; across months; no day before the first', {}, async (page) => {
+  await open(page);
+  assert.equal(await text(page, '#rel'), 'AVUI');
+  assert.equal(await text(page, '#date'), 'Dimecres, 2 de desembre'); // CSS capitalises the first letter
+  assert.equal(await page.locator('.lunch .dishes li').count(), 4);
+  assert.deepEqual(await page.locator('.lunch .dishes li').evaluateAll((l) => l.map((e) => e.className)), ['first', 'second', 'side', 'dessert'], 'one colour per course');
+  assert.ok(LINES.today.ca.includes(await text(page, '#bubble')), 'a line for today');
+  assert.equal(await pose(page), 'idle');
+  await page.locator('#next').click();
+  await dateIs(page, 'dijous, 3 de desembre');
+  assert.equal(await text(page, '#rel'), 'DEMÀ');
+  assert.ok(LINES.ahead.ca.includes(await text(page, '#bubble')), 'a line for a day ahead');
+  await page.keyboard.press('ArrowLeft');
+  await dateIs(page, 'dimecres, 2 de desembre');
+  await page.keyboard.press('ArrowLeft');
+  await dateIs(page, 'dimarts, 1 de desembre');
+  assert.equal(await text(page, '#rel'), 'AHIR');
+  assert.ok(LINES.past.ca.includes(await text(page, '#bubble')), 'a line for a past day');
+  await swipe(page, 120); // a swipe to the right goes back, across the month
+  await dateIs(page, 'dilluns, 30 de novembre');
+  await swipe(page, -120); // to the left goes forward
+  await dateIs(page, 'dimarts, 1 de desembre');
+  await swipe(page, -30); // too short: stays
+  await page.waitForTimeout(400);
+  assert.equal(await text(page, '#date'), 'Dimarts, 1 de desembre');
+  await page.clock.setFixedTime(new Date(DAY.first));
+  await open(page);
+  assert.equal(await text(page, '#date'), 'Dijous, 1 d’octubre');
+  assert.ok(await page.locator('#prev').isDisabled(), 'no day before the first loaded one');
+});
+await test('weekend: Saturday opens on Monday, and Gus says it is the weekend', { date: DAY.saturday, locale: 'en-GB' }, async (page) => {
+  await open(page);
+  assert.equal(await text(page, '#date'), 'Monday 30 November');
+  assert.equal(await text(page, '#rel'), '');
+  assert.ok(LINES.weekend.en.includes(await text(page, '#bubble')), `a weekend line, not «${await text(page, '#bubble')}»`);
+  assert.equal(await pose(page), 'cheer');
+  assert.equal(await page.locator('.lunch .dishes li').count(), 4);
+});
+await test('holiday: the day-off card with confetti, Gus in sunglasses, no lunch', { date: DAY.holiday, locale: 'en-GB' }, async (page) => {
+  await open(page);
+  assert.equal(await text(page, '#date'), 'Monday 7 December');
+  assert.match(await text(page, '.closed.holiday'), /Day off!\s*Holiday, no school/);
+  assert.ok(await page.locator('.confetti i').count() > 0, 'confetti');
+  assert.equal(await page.locator('.lunch').count(), 0);
+  assert.equal(await pose(page), 'holiday');
+  assert.ok(LINES.holiday.en.includes(await text(page, '#bubble')), 'a holiday line');
+  await page.locator('#next').click();
+  await dateIs(page, 'Tuesday 8 December');
+  await page.locator('#next').click();
+  await dateIs(page, 'Wednesday 9 December');
+  assert.equal(await page.locator('.lunch .dishes li').count(), 4, 'school again after the two holidays');
+});
+await test('not loaded yet: past the last loaded day, the month, the official PDF, back to the last day', { date: DAY.stale, locale: 'en-GB' }, async (page) => {
+  await open(page);
+  assert.equal(await text(page, '#date'), 'January 2027');
+  assert.match(await text(page, '.missing'), /This menu isn’t loaded yet/);
+  assert.equal(await page.locator('.missing a.btn').getAttribute('href'), SCHOOL_PAGE);
+  assert.ok(await page.locator('#next').isDisabled());
+  assert.ok(await page.locator('#shareBtn').isHidden(), 'nothing to share');
+  assert.equal(await pose(page), 'think');
+  assert.ok(LINES.missing.en.includes(await text(page, '#bubble')));
+  await page.locator('#prev').click();
+  await dateIs(page, 'Tuesday 22 December');
+  assert.match(await page.locator('.source a').getAttribute('href'), /^https:\/\/www\.cide\.es\/.+\.pdf$/, 'the day links its PDF');
+});
+await test('load error: the menu does not load, Gus says so, the official PDF instead', { locale: 'en-GB' }, async (page) => {
+  broken = true;
+  try {
+    await open(page);
+    assert.match(await text(page, '.missing'), /Couldn’t load the menu/);
+    assert.equal(await page.locator('.missing a.btn').getAttribute('href'), SCHOOL_PAGE);
+    assert.ok(await page.locator('#prev').isDisabled() && await page.locator('#next').isDisabled());
+    assert.ok(LINES.oops.en.includes(await text(page, '#bubble')));
+  } finally { broken = false; }
+});
+
+// ---------- share ----------
+await test('share: the phone\'s share sheet gets the day, with the link', { locale: 'en-GB', init: () => { navigator.share = async (d) => { window.__shared = d; }; } }, async (page) => {
+  await open(page);
+  await page.locator('#shareBtn').click();
+  const d = await page.waitForFunction(() => window.__shared).then((h) => h.jsonValue());
+  assert.equal(d.title, 'School Menu');
+  assert.equal(d.url, URL_);
+  assert.match(d.text, /^🍽️ School Menu · Wednesday 2 December\n🫘 Lentil and vegetable stew\n/);
+  assert.match(d.text, /\n\n🌙 For dinner:\n🥣 Minestrone soup/);
+});
+await test('share: without a share sheet the day is copied, and a toast says so', { init: () => { delete Navigator.prototype.share; delete navigator.share; } }, async (page, ctx) => {
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: URL_.replace(/\/$/, '') });
+  await open(page);
+  await page.locator('#shareBtn').click();
+  await page.locator('#toast').waitFor();
+  assert.match(await text(page, '#toast'), /Menú copiat!/);
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(copied, /^🍽️ School Menu · dimecres, 2 de desembre\n🫘 Cuinat de llenties amb verdures/);
+  assert.ok(copied.endsWith(`\n\n${URL_}`), 'with the link');
+});
+
+// ---------- the shell ----------
+await test('shell: footer, What\'s new, install help, Gus on a tap', {}, async (page) => {
+  await open(page);
+  const lab = page.locator('.foot .ver a.lab');
+  assert.equal(await lab.getAttribute('href'), 'https://rvlabs.app/');
+  assert.equal((await lab.innerText()).trim(), 'RV Labs');
+  assert.ok((await text(page, '.foot .ver')).includes(`School Menu v${VERSION}`), 'the footer shows the version');
+  assert.equal(await page.locator('.news-card').count(), 0, 'a first visit has no news to show');
+  await page.evaluate((id) => localStorage.setItem(`${id}.newsSeen`, '0'), STORE); // as if a release came out since the last visit
+  await page.reload();
+  await page.locator('.news-card').waitFor();
+  assert.equal(await page.locator('.foot .dot').count(), 1, 'the footer marks the news');
+  await page.locator('.foot .ver a[href="#/news"]').click();
+  await page.locator('.news li').first().waitFor();
+  assert.equal(await page.locator('.news li').count(), JSON.parse(readFileSync(join(ROOT, 'data/news.json'), 'utf8')).length);
+  await page.locator('a[href="#/changelog"]').click();
+  await page.locator('#clog h3').first().waitFor();
+  assert.match(await page.locator('#clog h3').first().innerText(), new RegExp(`\\[${VERSION.replaceAll('.', '\\.')}\\]`), 'the changelog starts with this version');
+  await page.goto(URL_);
+  await page.locator('#day .card').first().waitFor();
+  assert.equal(await page.locator('.news-card').count(), 0, 'seen news leave the main screen');
+  assert.equal(await page.locator('.foot .dot').count(), 0);
+  assert.ok(await page.locator('#installHelp').isHidden());
+  await page.locator('#installBtn').click(); // no install prompt in a test browser: the help shows instead
+  assert.ok(await page.locator('#installHelp').isVisible(), 'the install help shows when the browser cannot prompt');
+  assert.match(await text(page, '#installHelp'), /menú del navegador/);
+  await page.locator('#heroMascot').click();
+  assert.ok(LINES.poke.ca.includes(await text(page, '#bubble')), 'a tap on Gus gets a poke line');
+  assert.equal(await pose(page), 'cheer');
+  assert.equal(await page.locator('#brandHead svg').count(), 1, 'Gus in the brand');
+});
+
+// ---------- updates and offline (a real service worker) ----------
+await test('updates: no reload on first install, waits while busy, reloads once, works offline', { sw: true, locale: 'en-GB' }, async (page, ctx) => {
+  bumped = false;
+  await open(page);
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 8000 });
+  await page.evaluate(() => { window.__same = 1; });
+  await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(() => window.__same), 1, 'the first install does not reload the page');
+  assert.deepEqual(await page.evaluate(() => caches.keys()), [`${ID}-${VERSION}`], 'the cache is named after the version');
+  const months = JSON.parse(readFileSync(join(ROOT, 'data/index.json'), 'utf8')).months;
+  const cached = await page.evaluate((c) => caches.open(c).then((x) => x.keys()).then((k) => k.map((r) => new URL(r.url).pathname)), `${ID}-${VERSION}`);
+  for (const m of months) assert.ok(cached.includes(`/data/${m}.json`), `the install caches data/${m}.json`);
+  bumped = true; // a new release is out
+  await page.evaluate(() => { App.busy(true); document.dispatchEvent(new Event('visibilitychange')); }); // the app comes back to the screen
+  await page.waitForFunction((v) => navigator.serviceWorker.controller && caches.keys().then((k) => k.includes(v)), `${ID}-${VERSION}-next`, { timeout: 8000, polling: 200 });
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => window.__same), 1, 'no reload while the app is busy');
+  const reloaded = page.waitForEvent('load', { timeout: 5000 });
+  await page.evaluate(() => App.busy(false));
+  await reloaded;
+  await page.locator('#day .card').first().waitFor();
+  assert.equal(await page.evaluate(() => window.__same), undefined, 'reloaded once the app was free');
+  assert.deepEqual(await page.evaluate(() => caches.keys()), [`${ID}-${VERSION}-next`], 'the old cache is gone');
+  bumped = false;
+  await ctx.setOffline(true);
+  await page.reload();
+  await page.locator('.lunch .dishes li').first().waitFor();
+  assert.equal(await text(page, '#date'), 'Wednesday 2 December', 'offline, the app and the menu load from the cache');
+  await page.locator('#next').click();
+  await dateIs(page, 'Thursday 3 December');
+  await page.goto(`${URL_}#/news`);
+  await page.locator('.news li').first().waitFor();
+  await ctx.setOffline(false);
+});
+
+await browser.close();
+await server.close();
+console.log(`test-browser: ${passed} passed${failed ? `, ${failed} FAILED` : ''}`);
+if (failed) process.exit(1);
