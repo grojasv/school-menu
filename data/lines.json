@@ -43,5 +43,10 @@
     "ca": ["Ei, que em vessaràs la sopa!", "Tens gana? Jo sempre!", "Compte amb el barret, que és nou!"],
     "es": ["¡Eh, que me vas a volcar la sopa!", "¿Tienes hambre? ¡Yo siempre!", "¡Cuidado con el gorro, que es nuevo!"],
     "en": ["Hey, you'll spill my soup!", "Hungry? I always am!", "Careful with my hat, it's new!"]
+  },
+  "secret": {
+    "ca": ["Has trobat el meu ingredient secret!", "Pessigolles no, que se'm vessa el brou!", "Xxt, la recepta secreta de l'olla és un somriure."],
+    "es": ["¡Has encontrado mi ingrediente secreto!", "¡Cosquillas no, que se me derrama el caldo!", "Chis, la receta secreta de la olla es una sonrisa."],
+    "en": ["You found my secret ingredient!", "No tickling, my broth will spill!", "Shhh, the pot's secret recipe is a smile."]
   }
 }

@@ -292,3 +292,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .foot .kit-more-btn { text-decoration: none; font-weight: inherit; }
 .foot .kit-more-btn:hover { text-decoration: underline; }
 .foot .ver > * { white-space: nowrap; } /* on a narrow phone the line wraps between its parts, never inside "RV Labs" */
+.mascot.kit-glow { filter: drop-shadow(0 0 6px #ffd23f) drop-shadow(0 0 2px #ffd23f); } /* the secret with reduced motion: .mascot's own filter would hide it */

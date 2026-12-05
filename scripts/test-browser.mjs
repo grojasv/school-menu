@@ -431,6 +431,44 @@ await test('backup: export, wipe, import: the language and the news seen come ba
   assert.equal(await page.locator('.news-card').count(), 0, 'so no old news shows as new');
 });
 
+// ---------- secrets (kit/secrets.js) ----------
+const taps = async (page, n) => { for (let i = 0; i < n; i++) await page.locator('#heroMascot').click({ delay: 10 }); };
+await test('secrets: five taps on Gus, a secret line on top of his own poke lines; the party by Konami code or a long press on the version', {}, async (page) => {
+  await open(page);
+  await taps(page, 4);
+  assert.ok(LINES.poke.ca.includes(await text(page, '#bubble')), 'four taps: still his own poke line');
+  await taps(page, 1);
+  await page.waitForFunction((pool) => pool.includes(document.getElementById('bubble').textContent), LINES.secret.ca, { timeout: 2000 });
+  assert.ok(await page.evaluate(() => /kit-(spin|jump)/.test(document.getElementById('heroMascot').className)), 'a silly move');
+  for (const k of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']) await page.keyboard.press(k);
+  await page.locator('.kit-party img').first().waitFor({ state: 'attached', timeout: 2000 });
+  assert.ok(await page.locator('.kit-party img').first().evaluate((i) => decodeURIComponent(i.src).includes('kit-costume-christmas')), 'Gus rains down dressed as today');
+  assert.equal(await page.locator('.kit-party').evaluate((e) => getComputedStyle(e).pointerEvents), 'none', 'the party never takes a tap');
+  assert.equal(await text(page, '#date'), 'Dimecres, 2 de desembre', 'the code\'s arrows leave the day where it was');
+  await page.locator('.kit-party').waitFor({ state: 'detached', timeout: 8000 });
+  const v = page.locator('.kit-ver-name');
+  await v.scrollIntoViewIfNeeded();
+  const b = await v.boundingBox();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down(); await page.waitForTimeout(850); await page.mouse.up();
+  await page.locator('.kit-party').waitFor({ state: 'attached', timeout: 1000 });
+});
+await test('secrets: nothing fires while the app is busy; with reduced motion Gus only glows', { motion: 'reduce' }, async (page) => {
+  await open(page);
+  await page.evaluate(() => App.busy(true, 'test'));
+  await taps(page, 5);
+  await page.waitForTimeout(300);
+  assert.ok(LINES.poke.ca.includes(await text(page, '#bubble')), 'busy: no secret');
+  for (const k of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']) await page.keyboard.press(k);
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.kit-party').count(), 0, 'busy: no party');
+  await page.evaluate(() => App.busy(false, 'test'));
+  await page.waitForTimeout(2100); // the five taps must be quick: start again
+  await taps(page, 5);
+  await page.waitForFunction((pool) => pool.includes(document.getElementById('bubble').textContent), LINES.secret.ca, { timeout: 2000 });
+  assert.ok(await page.locator('#heroMascot').evaluate((e) => e.classList.contains('kit-glow') && getComputedStyle(e).filter.includes('drop-shadow')), 'a glow instead of a move');
+});
+
 // ---------- updates and offline (a real service worker) ----------
 await test('updates: no reload on first install, waits while busy, reloads once, works offline', { sw: true, locale: 'en-GB' }, async (page, ctx) => {
   bumped = false;

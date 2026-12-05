@@ -93,6 +93,11 @@ window.App = (() => {
   const say = (key, vars, opts) => show(line(key, vars), opts);
   Kit.config({ say: (text) => show(text, { pose: 'cheer' }), toast: (text) => toast(text) }); // the kit speaks through Gus
 
+  // ---------- secrets: five quick taps on Gus (his own poke line and wiggle still happen on every tap), the Konami
+  // code or a long press on the version for the party. Never while the app is busy or the intro plays.
+  // Started before the app's own click listener: a tap on Gus redraws him, and the kit must see the tap before that. ----------
+  Kit.secrets.start({ mascot: '#heroMascot', line: () => line('secret'), isBusy: () => Kit.update.isBusy() || Kit.intro.on });
+
   // ---------- routes and actions ----------
   const routes = {}, acts = {};
   const go = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
