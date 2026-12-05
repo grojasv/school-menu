@@ -167,6 +167,34 @@ for (const [width, height] of SIZES) for (const dark of [false, true]) {
 await test('text at 130 % on the floor: screens fit, the arrows on screen', { width: 360, height: 640, text: 130 }, (page) => everyScreen(page, { lunch: false }));
 await test('text at 160 % on 390×844: screens fit, the arrows on screen', { width: 390, height: 844, text: 160 }, (page) => everyScreen(page, { lunch: false }));
 
+// The menu itself follows the phone's text size (it was in px, so 130 % grew the buttons but not the dishes, 1.3.2).
+const menuSizes = (page) => page.evaluate(() => Object.fromEntries(['.lunch .dishes .name', '.dinner .dishes .name', '.card h2', '.date', '.source']
+  .map((s) => [s, parseFloat(getComputedStyle(document.querySelector(s)).fontSize)])));
+let base100;
+await test('text size: measured at 100 %', { width: 360, height: 640 }, async (page) => { await open(page); base100 = await menuSizes(page); });
+await test('text size: the dishes, headings, date and source grow at 130 %', { width: 360, height: 640, text: 130 }, async (page) => {
+  await open(page);
+  const big = await menuSizes(page);
+  for (const [s, px] of Object.entries(big)) assert.ok(px >= base100[s] * 1.2, `${s}: ${base100[s]}px at 100 %, ${px}px at 130 %`);
+});
+// One h1 (the day on screen, its "today" sticker in it), then the cards' h2; small links get a finger-sized hit area.
+await test('headings and hit areas: an h1 with the day, small links reachable about 44 px around', { width: 360, height: 640 }, async (page) => {
+  await open(page);
+  assert.deepEqual(await page.locator('h1').allInnerTexts().then((a) => a.map((s) => s.replace(/\s+/g, ' ').trim())), ['AVUI Dimecres, 2 de desembre']);
+  assert.deepEqual(await page.locator('main h2').evaluateAll((hs) => hs.map((h) => h.closest('section').className.split(' ')[1])), ['lunch', 'dinner']);
+  const hits = await page.evaluate(() => ['.source a', '.foot .kit-more-btn', '.foot .ver a', '.langs button'].map((sel) => {
+    const e = document.querySelector(sel), r = e.getBoundingClientRect(), a = getComputedStyle(e, '::after');
+    const h = r.height - parseFloat(a.top) - parseFloat(a.bottom), w = r.width - parseFloat(a.left) - parseFloat(a.right);
+    return { sel, w: Math.round(w), h: Math.round(h) };
+  }));
+  for (const { sel, w, h } of hits) assert.ok(h >= 40 && w >= 30, `${sel}: hit area ${w}×${h}`);
+  // a tap just below the footer's "More" (inside its hit area, outside the text) opens the sheet
+  await page.locator('.foot .kit-more-btn').scrollIntoViewIfNeeded();
+  const box = await page.locator('.foot .kit-more-btn').boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height + 8);
+  await page.locator('.kit-sheet').waitFor({ timeout: 2000 });
+});
+
 // ---------- the intro ----------
 await test('intro: plays with no flash of the menu, a tap skips it, no replay, ?intro forces it, the app works after', { intro: true }, async (page) => {
   await page.goto(URL_);

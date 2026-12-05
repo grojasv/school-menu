@@ -18,9 +18,11 @@
 
 - **Today's lunch first:** the CIDE school canteen's menu for the day, one food emoji and one colour per course, and the school's dinner idea. A weekend opens on Monday.
 - **Any day in a swipe:** arrows, keys or a swipe move between days, across months; holidays get confetti.
-- **Gus talks:** a line for today, the weekend, a holiday or a menu that is not loaded yet, in Catalan, Spanish or English.
-- **Share and install:** send the day's menu to WhatsApp in one tap, install it as an app, and read it offline.
-- **Kept up to date:** a GitHub Action spots the school's new monthly PDF, and Claude Code reads it into the app with `/update-menu`.
+- **Gus talks:** a line for today, the weekend, a holiday or a menu that is not loaded yet, in Catalan, Spanish or English. "Read it to me" says it aloud (his lines recorded in Spanish, the menu in the phone's voice); a tap on Gus rings his kitchen bell. Nothing sounds before a tap, and one mute silences it all.
+- **Share card:** "Share the menu" makes a picture of the day's menu with Gus, to send to the parents' chat with the menu as text and the link, or to save.
+- **Yours, on your phone:** install it as an app, read it offline, and keep a copy of your few settings under "More" → "Your data". Gus dresses up for the seasons and hides a secret or two.
+- **Kept up to date:** a GitHub Action spots the school's new monthly PDF, and Claude Code reads it into the app with `/update-menu`; the shared RV Labs kit updates itself when the tests pass.
+- **Phone first:** works from a 360 × 640 screen (640 × 360 sideways) up, light and dark, and follows the phone's text size.
 
 ## Run it locally
 

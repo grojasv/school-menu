@@ -37,7 +37,7 @@
     {
      "ca": "Salmó al forn acompanyat de verdures i patata",
      "es": "Salmón al horno acompañado de verduras y patata",
-     "en": "Oven-baked salmon with vegetables and potato"
+     "en": "Baked salmon with vegetables and potato"
     },
     {
      "ca": "Fruita",
@@ -219,7 +219,7 @@
     {
      "ca": "Sopa de verdures amb pasta integral",
      "es": "Sopa de verduras con pasta integral",
-     "en": "Vegetable soup with wholewheat pasta",
+     "en": "Vegetable soup with wholemeal pasta",
      "a": [
       1
      ]
@@ -410,7 +410,7 @@
     "second": {
      "ca": "Contracuixa de pollastre al forn",
      "es": "Contramuslo de pollo al horno",
-     "en": "Oven-baked chicken thigh"
+     "en": "Baked chicken thigh"
     },
     "side": {
      "ca": "Tomàtiga trempada",
@@ -427,7 +427,7 @@
     {
      "ca": "Bullit de rap (amb patata, mongetes tendres, bròquil i pastanaga)",
      "es": "Bullit de rape (con patata, judías verdes, brócoli y zanahoria)",
-     "en": "Poached monkfish (with potato, green beans, broccoli and carrot)",
+     "en": "Bullit de rap (boiled monkfish with potato, green beans, broccoli and carrot)",
      "a": [
       4
      ]
@@ -540,7 +540,7 @@
     },
     {
      "ca": "Truita a la francesa",
-     "es": "Tortilla francesa",
+     "es": "Tortilla a la francesa",
      "en": "Plain omelette",
      "a": [
       3
@@ -595,7 +595,7 @@
     {
      "ca": "Espaguetis integrals amb salsa de tomàtiga i carabassa rostida amb ametlles i formatge feta",
      "es": "Espaguetis integrales con salsa de tomate y calabaza asada con almendras y queso feta",
-     "en": "Wholewheat spaghetti with tomato sauce, roasted pumpkin, almonds and feta",
+     "en": "Wholemeal spaghetti with tomato sauce, roast pumpkin, almonds and feta",
      "a": [
       1,
       7,
@@ -614,7 +614,7 @@
     "first": {
      "ca": "Macarrons integrals amb salsa de tomàtiga i verdures",
      "es": "Macarrones integrales con salsa de tomate y verduras",
-     "en": "Wholewheat macaroni with tomato and vegetable sauce",
+     "en": "Wholemeal macaroni with tomato and vegetable sauce",
      "a": [
       1,
       3
@@ -841,7 +841,7 @@
     "first": {
      "ca": "Sopa de bullit amb pasta integral",
      "es": "Sopa de cocido con pasta integral",
-     "en": "Meat broth soup with wholewheat pasta",
+     "en": "Meat broth soup with wholemeal pasta",
      "a": [
       1,
       3,
@@ -943,7 +943,7 @@
     "second": {
      "ca": "Raoles casolanes de lluç i calamar a la planxa",
      "es": "Raolas caseras de merluza y calamar a la plancha",
-     "en": "Homemade hake and squid patties (raoles), grilled",
+     "en": "Grilled homemade hake and squid raoles (Mallorcan fish cakes)",
      "a": [
       1,
       3,

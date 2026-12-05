@@ -104,7 +104,7 @@
     "second": {
      "ca": "Truita de patates amb ceba",
      "es": "Tortilla de patatas con cebolla",
-     "en": "Potato and onion omelette (Spanish tortilla)",
+     "en": "Potato and onion omelette",
      "a": [
       3
      ]
@@ -275,7 +275,7 @@
     "second": {
      "ca": "Salmó al forn amb all i julivert",
      "es": "Salmón al horno con ajo y perejil",
-     "en": "Oven-baked salmon with garlic and parsley",
+     "en": "Baked salmon with garlic and parsley",
      "a": [
       4
      ]
@@ -323,7 +323,7 @@
     "second": {
      "ca": "Truita de patates amb ceba",
      "es": "Tortilla de patatas con cebolla",
-     "en": "Potato and onion omelette (Spanish tortilla)",
+     "en": "Potato and onion omelette",
      "a": [
       3
      ]
@@ -414,11 +414,11 @@
     "first": {
      "ca": "Arròs brut (pollastre i verdures)",
      "es": "Arroz brut (pollo y verduras)",
-     "en": "Arròs brut: Mallorcan rice stew (chicken and vegetables)"
+     "en": "Arròs brut (Mallorcan rice stew with chicken and vegetables)"
     },
     "second": {
      "ca": "Lluç a la planxa amb maionesa casolana",
-     "es": "Merluza a la plancha con mahonesa casera",
+     "es": "Merluza a la plancha con mayonesa casera",
      "en": "Grilled hake with homemade mayonnaise",
      "a": [
       4,
@@ -462,12 +462,12 @@
     "first": {
      "ca": "Arròs de brou de pollastre",
      "es": "Arroz caldoso de pollo",
-     "en": "Soupy chicken rice"
+     "en": "Brothy chicken rice"
     },
     "second": {
      "ca": "Truita de patates amb ceba",
      "es": "Tortilla de patatas con cebolla",
-     "en": "Potato and onion omelette (Spanish tortilla)",
+     "en": "Potato and onion omelette",
      "a": [
       3
      ]
@@ -531,8 +531,8 @@
    "dinner": [
     {
      "ca": "Bullit de rap (amb patata, mongetes tendres, pastanaga i bròquil)",
-     "es": "Bullit de rape (con patata, judías tiernas, zanahoria y brócoli)",
-     "en": "Bullit de rap: boiled monkfish with potato, green beans, carrot and broccoli"
+     "es": "Bullit de rape (con patata, judías verdes, zanahoria y brócoli)",
+     "en": "Bullit de rap (boiled monkfish with potato, green beans, carrot and broccoli)"
     },
     {
      "ca": "Fruita",
@@ -551,7 +551,7 @@
     "second": {
      "ca": "Aguiat de calamar amb ceba o raoles casolanes de lluç i calamar",
      "es": "Guiso de calamar con cebolla o raolas caseras de merluza y calamar",
-     "en": "Squid and onion stew, or homemade hake and squid raoles (Mallorcan fritters)",
+     "en": "Squid and onion stew, or homemade hake and squid raoles (Mallorcan fish cakes)",
      "a": [
       1,
       3,
@@ -600,7 +600,7 @@
     "side": {
      "ca": "Patates fregides",
      "es": "Patatas fritas",
-     "en": "Chips (French fries)",
+     "en": "Chips",
      "a": [
       1,
       2,
@@ -737,7 +737,7 @@
     },
     "second": {
      "ca": "Lluç a la planxa amb maionesa casolana",
-     "es": "Merluza a la plancha con mahonesa casera",
+     "es": "Merluza a la plancha con mayonesa casera",
      "en": "Grilled hake with homemade mayonnaise",
      "a": [
       4,
@@ -784,7 +784,7 @@
     "second": {
      "ca": "Truita de patates amb ceba",
      "es": "Tortilla de patatas con cebolla",
-     "en": "Potato and onion omelette (Spanish tortilla)",
+     "en": "Potato and onion omelette",
      "a": [
       3
      ]
@@ -818,7 +818,7 @@
     "first": {
      "ca": "Arròs de brou de peix i marisc",
      "es": "Arroz caldoso de pescado y marisco",
-     "en": "Soupy fish and seafood rice",
+     "en": "Brothy fish and seafood rice",
      "a": [
       2,
       4,
@@ -885,7 +885,7 @@
     "second": {
      "ca": "Salmó al forn amb all i julivert",
      "es": "Salmón al horno con ajo y perejil",
-     "en": "Oven-baked salmon with garlic and parsley",
+     "en": "Baked salmon with garlic and parsley",
      "a": [
       4
      ]

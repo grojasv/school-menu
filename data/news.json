@@ -1,5 +1,16 @@
 [
   {
+    "id": 9,
+    "version": "1.3.2",
+    "date": "2026-12-06",
+    "emoji": "🔍",
+    "text": {
+      "ca": "Si al mòbil fas servir la lletra gran, ara el menú també es fa gran. I cada plat es diu sempre igual en castellà i en anglès.",
+      "es": "Si en el móvil usas la letra grande, ahora el menú también se hace grande. Y cada plato se llama siempre igual en castellano y en inglés.",
+      "en": "If your phone uses large text, the menu now gets bigger too. And each dish always has the same name in Spanish and English."
+    }
+  },
+  {
     "id": 8,
     "version": "1.3.0",
     "date": "2026-12-05",

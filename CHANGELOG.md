@@ -2,6 +2,16 @@
 
 All notable changes to School Menu (called Menú Mellis until 0.7.3). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or monthly data = patch.
 
+## [1.3.2] - 2026-12-06
+### Fixed
+- **The menu follows the phone's text size.** The dishes, the cards' headings, the date, the holiday card and the line under the cards were set in pixels, so with big text on the phone (130 %) the buttons grew but the menu itself stayed small. They are in `rem` now: at 100 % nothing moves; at 130 % the dishes are 30 % bigger. `test-browser.mjs` measures them at 100 % and 130 %.
+- **One translation per dish.** The same Catalan dish now reads the same in Spanish and English on every day of October to December: "wholemeal" (not "wholewheat"), "baked" (not "oven-baked"), "brothy rice", "chips", "potato and onion omelette" (without "Spanish tortilla" on some days), "mayonesa", "tortilla a la francesa", "judías verdes", one explanation each for arròs brut, bullit de rap and raoles (Mallorcan fish cakes). 24 dish texts in `data/src/2026-10.json` and `2026-11.json`; the data's format and the monthly update are unchanged. `scripts/test.mjs` fails when a Catalan dish gets two different translations across the loaded months.
+- English: a day with no classes said "No classes today" on any day you looked at; now "No classes".
+- **Small links are easier to tap:** the footer's What's new, More and RV Labs, the Official PDF link and the sheets' close button get a hit area of about 44 px (an invisible margin; nothing moves), and the language buttons on a short screen too.
+- Screen readers: the day on screen is the page's heading (`h1`, with its "today" sticker), above the cards' headings. Gus's bubble balances its lines, so a short last word ("¡A / disfrutar!") no longer sits alone.
+- README: what the app does now (Gus's voice and bell, the share card, Your data, the kit updating itself, the 360 × 640 floor, the phone's text size) and `docs/phones.png` taken again (it showed 1.0.0, before the voice buttons); `npm run shots` takes Gus in his everyday chef's hat whatever the season.
+- Service worker cache `school-menu-1.3.2`.
+
 ## [1.3.1] - 2026-12-05
 ### Changed
 - **Kit 1.3.1** (from 1.3.0), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).

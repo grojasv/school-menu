@@ -46,6 +46,17 @@ test('collect: every day of every month, sorted, one entry per date', () => {
   assert.ok(days.every((d, i) => !i || days[i - 1].key < d.key), 'sorted, no repeats');
   assert.equal(days.find((d) => d.key === '2026-12-01').source.url, monthFiles[2].source.url, 'each day keeps its month\'s PDF');
 });
+test('translations: the same Catalan dish reads the same in ES and EN on every loaded day', () => {
+  const seen = new Map(), clash = [];
+  for (const { key, day } of days) {
+    for (const c of [...(day.courses || []), ...(day.dinner?.items || [])]) {
+      const was = seen.get(c.text.ca);
+      if (!was) seen.set(c.text.ca, { ...c.text, key });
+      else for (const l of ['es', 'en']) if (was[l] !== c.text[l]) clash.push(`"${c.text.ca}" ${l}: "${was[l]}" (${was.key}) vs "${c.text[l]}" (${key})`);
+    }
+  }
+  assert.deepEqual(clash, [], 'one translation per dish');
+});
 test('collect: a menu the data does not have falls back to the general menu', () => {
   assert.deepEqual(Menu.collect(monthFiles, 'nope').map((d) => d.key), days.map((d) => d.key));
 });
@@ -110,7 +121,7 @@ test('every line and pose mood() gives exists', () => {
 
 // ---------- share ----------
 const t = (o) => o.en;
-const labels = { holiday: 'Holiday, no school', noClasses: 'No classes today', dinner: 'For dinner' };
+const labels = { holiday: 'Holiday, no school', noClasses: 'No classes', dinner: 'For dinner' };
 test('shareText: heading, lunch with emoji, then the dinner idea', () => {
   const text = Menu.shareText(entry('2026-12-02').day, { head: '🍽️ School Menu · Wednesday 2 December', t, labels });
   assert.equal(text, ['🍽️ School Menu · Wednesday 2 December', '🫘 Lentil and vegetable stew', '🍗 Baked chicken sausages',
@@ -122,7 +133,7 @@ test('shareText: a holiday says so, and has no dinner idea when the menu has non
 });
 
 // ---------- read aloud (the phone's voice, after Gus's recorded line) ----------
-const read = { lunch: 'For lunch', dinner: 'And for dinner…', holiday: 'Holiday, no school', noClasses: 'No classes today' };
+const read = { lunch: 'For lunch', dinner: 'And for dinner…', holiday: 'Holiday, no school', noClasses: 'No classes' };
 test('readText: the day, the lunch, the dinner idea, one sentence each, no emoji', () => {
   assert.equal(Menu.readText(entry('2026-12-02').day, { date: 'Wednesday 2 December', t, labels: read }),
     'Wednesday 2 December. For lunch. Lentil and vegetable stew. Baked chicken sausages. Lettuce, sweetcorn and green pepper salad. Fruit. '

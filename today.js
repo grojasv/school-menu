@@ -15,7 +15,7 @@
     lunch: { ca: 'Per dinar', es: 'Para comer', en: 'For lunch' },
     dinner: { ca: 'I per sopar…', es: 'Y para cenar…', en: 'And for dinner…' },
     holiday: { ca: 'Festiu, no hi ha escola', es: 'Festivo, no hay cole', en: 'Holiday, no school' },
-    noClasses: { ca: 'No hi ha classes', es: 'No hay clases', en: 'No classes today' },
+    noClasses: { ca: 'No hi ha classes', es: 'No hay clases', en: 'No classes' },
     holidayTitle: { ca: 'Festa!', es: '¡Fiesta!', en: 'Day off!' },
     noClassesTitle: { ca: 'A casa!', es: '¡En casa!', en: 'Home day!' },
     missing: { ca: 'Aquest menú encara no està carregat.', es: 'Este menú aún no está cargado.', en: 'This menu isn’t loaded yet.' },
@@ -72,7 +72,7 @@
       view.innerHTML = `
         <nav class="daybar" aria-label="${esc(t('days'))}">
           <button type="button" class="arrow" id="prev" data-act="day" data-step="-1" aria-label="${esc(t('prevDay'))}">‹</button>
-          <div class="daytitle"><span class="rel" id="rel"></span><span class="date" id="date"></span></div>
+          <h1 class="daytitle"><span class="rel" id="rel"></span><span class="date" id="date"></span></h1>
           <button type="button" class="arrow" id="next" data-act="day" data-step="1" aria-label="${esc(t('nextDay'))}">›</button>
         </nav>
         <section class="hero">

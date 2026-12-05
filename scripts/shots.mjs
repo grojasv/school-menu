@@ -22,7 +22,7 @@ const shot = async (name) => { await page.addStyleTag({ content: '.top { padding
 const say = (text) => page.evaluate((s) => { document.getElementById('bubble').textContent = s; }, text);
 
 await page.clock.setFixedTime(new Date('2026-12-02T10:00:00+01:00')); // a Wednesday with lunch and a dinner idea
-await page.goto(`${server.url}?intro`); await page.waitForTimeout(1500); // Gus has landed and the name is in
+await page.goto(`${server.url}?intro&season=none`); await page.waitForTimeout(1500); // Gus has landed and the name is in (his everyday chef hat, whatever the season)
 await shot('1-intro');
 await page.waitForTimeout(2200); // the intro is over and the cards have bounced in
 await say('Enjoy your meal! This is today\'s school lunch.');

@@ -111,11 +111,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #next { background: var(--brand); }
 .arrow:active { transform: translateY(3px); box-shadow: var(--pop-sm); }
 .arrow:disabled { opacity: 0.35; cursor: default; }
-.daytitle { flex: 1; text-align: center; min-width: 0; }
-.rel { display: inline-block; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #3b2a2a;
+.daytitle { flex: 1; text-align: center; min-width: 0; margin: 0; font-size: 1rem; } /* the page's h1: the day on screen */
+.rel { display: inline-block; font-size: 0.81rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #3b2a2a;
   background: var(--yellow); padding: 1px 10px; border-radius: 999px; transform: rotate(-3deg); min-height: 1.3em; }
 .rel:empty { background: transparent; }
-.date { display: block; font-size: clamp(19px, 6vw, 23px); font-weight: 800; line-height: 1.15; margin-top: 2px; }
+.date { display: block; font-size: clamp(1.19rem, 6vw, 1.44rem); font-weight: 800; line-height: 1.15; margin-top: 2px; }
 .date::first-letter { text-transform: uppercase; }
 
 /* ---------- Gus and his line ---------- */
@@ -123,7 +123,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mascot { flex: 0 0 clamp(70px, 24vw, 108px); border: 0; background: none; padding: 0; filter: var(--halo); }
 .mascot svg { display: block; width: 100%; height: auto; overflow: visible; }
 .bubble { position: relative; flex: 1; min-width: 0; margin: 0; background: var(--card); border: 2.5px solid var(--edge); border-radius: 18px; box-shadow: var(--pop-sm);
-  padding: 9px 12px; font-weight: 700; font-size: clamp(0.92rem, 4.1vw, 1.08rem); line-height: 1.28; }
+  padding: 9px 12px; font-weight: 700; font-size: clamp(0.92rem, 4.1vw, 1.08rem); line-height: 1.28; text-wrap: balance; }
 .bubble::before { content: ""; position: absolute; left: -10px; top: calc(50% - 8px); width: 15px; height: 15px; background: var(--card);
   border-left: 2.5px solid var(--edge); border-bottom: 2.5px solid var(--edge); transform: rotate(45deg); }
 .bubble.pop { animation: pop-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
@@ -147,7 +147,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- the day's cards ---------- */
 .card { display: block; background: var(--card); border: 2.5px solid var(--edge); border-radius: 26px; box-shadow: var(--pop); padding: 10px 12px 8px; margin-bottom: 14px; text-decoration: none; }
-.card h2 { margin: 0 4px 6px; font-size: 16px; font-weight: 800; color: var(--accent); }
+.card h2 { margin: 0 4px 6px; font-size: 1rem; font-weight: 800; color: var(--accent); }
 .dishes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .dishes li { display: flex; gap: 10px; align-items: center; padding: 6px 10px 6px 6px; border-radius: 18px; background: var(--c-first); }
 .dishes li.second { background: var(--c-second); }
@@ -156,9 +156,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .dishes li.bread { background: var(--c-bread); }
 .dishes .e { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; background: var(--card); border: 2px solid var(--edge); }
 .dishes .t { min-width: 0; }
-.dishes .name { display: block; font-size: clamp(16.5px, 5vw, 18.5px); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
-.dishes small { display: block; font-size: 13.5px; font-weight: 600; color: var(--muted); margin-top: 1px; }
-.dishes li.dessert .name, .dishes li.bread .name { font-size: clamp(15.5px, 4.6vw, 17px); font-weight: 600; }
+.dishes .name { display: block; font-size: clamp(1.03rem, 5vw, 1.16rem); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.dishes small { display: block; font-size: 0.84rem; font-weight: 600; color: var(--muted); margin-top: 1px; }
+.dishes li.dessert .name, .dishes li.bread .name { font-size: clamp(0.97rem, 4.6vw, 1.06rem); font-weight: 600; }
 
 .card.dinner { background: var(--night); color: #fff; position: relative; overflow: hidden; }
 .card.dinner::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.8; animation: twinkle-bg 2.6s ease-in-out infinite alternate;
@@ -170,14 +170,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card.dinner h2 { color: var(--yellow); position: relative; }
 .card.dinner .dishes li { background: rgb(255 255 255 / 12%); padding: 4px 10px 4px 4px; position: relative; }
 .card.dinner .e { width: 36px; height: 36px; font-size: 19px; background: rgb(255 255 255 / 92%); }
-.card.dinner .name { font-size: 16px; font-weight: 600; }
-.card .from { margin: 6px 4px 2px; font-size: 13px; color: rgb(255 255 255 / 75%); position: relative; }
+.card.dinner .name { font-size: 1rem; font-weight: 600; }
+.card .from { margin: 6px 4px 2px; font-size: 0.81rem; color: rgb(255 255 255 / 75%); position: relative; }
 
 .closed { text-align: center; padding: 12px 16px 16px; position: relative; overflow: hidden; }
 .closed .big, .missing .big { font-size: clamp(40px, 13vw, 52px); line-height: 1.1; }
 .closed.holiday .big { animation: hop 1.6s ease-in-out infinite; }
-.card.closed h2 { font-size: clamp(28px, 9vw, 34px); color: var(--accent); margin: 2px 0 0; }
-.closed p { margin: 2px 0 0; font-size: 18px; color: var(--muted); }
+.card.closed h2 { font-size: clamp(1.75rem, 9vw, 2.13rem); color: var(--accent); margin: 2px 0 0; }
+.closed p { margin: 2px 0 0; font-size: 1.13rem; color: var(--muted); }
 .confetti { position: absolute; inset: 0; pointer-events: none; }
 .confetti i { position: absolute; top: -14px; left: var(--x); width: 8px; height: 13px; border-radius: 2px; background: var(--pink); opacity: 0; transform: rotate(var(--r));
   animation: confetti 1.9s cubic-bezier(0.3, 0.5, 0.6, 1) var(--d) forwards; }
@@ -186,7 +186,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .confetti i:nth-child(4n+3) { background: var(--brand); }
 
 .missing { text-align: center; padding: 18px 16px 20px; }
-.missing p { font-size: 18px; margin: 6px 0 14px; }
+.missing p { font-size: 1.13rem; margin: 6px 0 14px; }
 
 /* the day's animations (fx.js sets the classes): --dx/--dy is where the new day comes from */
 .day.from-up { --dx: 0px; --dy: 28px; --rot: 0deg; }
@@ -201,7 +201,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- under the cards: source, share, news ---------- */
 .after { text-align: center; }
-.source { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.source { margin: 0 0 12px; font-size: 0.81rem; font-weight: 600; color: var(--muted); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 2.5px solid var(--edge); border-radius: 16px; background: var(--brand2); color: var(--on-brand);
   font-weight: 800; font-size: 1rem; padding: 11px 18px; box-shadow: var(--pop); cursor: pointer; text-decoration: none; }
 .btn:active { transform: translateY(3px); box-shadow: var(--pop-sm); }
@@ -262,17 +262,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .langs button { min-height: 36px; }
   .daybar { padding-top: 5px; padding-bottom: 6px; }
   .arrow { width: 42px; height: 42px; font-size: 28px; border-radius: 14px; }
-  .date { font-size: 19px; }
+  .date { font-size: 1.19rem; }
   .hero { margin: 0 0 8px; }
   .mascot { flex-basis: clamp(54px, 17vw, 72px); }
   .bubble { padding: 6px 10px; font-size: 0.88rem; border-radius: 14px; }
   .card { padding: 8px 10px 6px; margin-bottom: 12px; border-radius: 22px; }
-  .card h2 { font-size: 15px; margin-bottom: 5px; }
+  .card h2 { font-size: 0.94rem; margin-bottom: 5px; }
   .dishes { gap: 5px; }
   .dishes li { padding: 4px 8px 4px 4px; gap: 8px; border-radius: 16px; }
   .dishes .e { width: 34px; height: 34px; font-size: 19px; }
-  .dishes .name { font-size: 16px; }
-  .dishes li.dessert .name, .dishes li.bread .name { font-size: 15px; }
+  .dishes .name { font-size: 1rem; }
+  .dishes li.dessert .name, .dishes li.bread .name { font-size: 0.94rem; }
   .closed .big, .missing .big { font-size: 38px; }
   .foot { padding-top: 14px; }
 }
@@ -310,3 +310,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .foot .kit-more-btn { text-decoration: none; font-weight: inherit; }
 .foot .kit-more-btn:hover { text-decoration: underline; }
 .foot .ver > * { white-space: nowrap; } /* on a narrow phone the line wraps between its parts, never inside "RV Labs" */
+/* Small links get a finger-sized hit area (about 44 px) without moving anything: the footer's links, the PDF link under the
+   cards, the language buttons on a short screen and the sheets' close button (36 px in the kit). */
+.foot .ver a, .foot .kit-more-btn, .source a, .langs button, .kit-sheet-x { position: relative; }
+.foot .ver a::after, .foot .kit-more-btn::after { content: ""; position: absolute; inset: -14px -6px; }
+.source a::after { content: ""; position: absolute; inset: -12px -6px; }
+.langs button::after { content: ""; position: absolute; inset: -5px -3px; }
+.kit-sheet-x::after { content: ""; position: absolute; inset: -6px; }

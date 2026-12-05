@@ -84,7 +84,7 @@ Never edit the PNGs by hand; look at them after.
     - `courses[]`: `{ role: first|second|side|dessert, emoji, text: {ca,es,en}, allergens: [1–14] }`. Two dishes in one cell become one course "A o B" with both dishes' allergens.
     - `dinner`: `{ items: [{ emoji, text, allergens }], fromGeneral: false }` or `null`.
 - `data/index.json` → `{ "months": ["2026-10", …] }`, sorted, maintained by the build. The app loads every month listed; the service worker caches them on install.
-- **CA is the source.** ES comes from the ES page when it matches CA; when the two pages disagree, follow CA and translate. EN is always translated. Keep local dish names (arròs brut, tumbet, trempó, sopes mallorquines, raoles) and explain them briefly in EN. Fix obvious typos (`910` → `9,10`, "hamburguesa se soja" → "de soja").
+- **CA is the source.** ES comes from the ES page when it matches CA; when the two pages disagree, follow CA and translate. EN is always translated. Keep local dish names (arròs brut, tumbet, trempó, sopes mallorquines, raoles) and explain them briefly in EN. The same Catalan dish always gets the same ES and EN, in every month (`scripts/test.mjs` checks every loaded day): reuse the earlier months' words. Fix obvious typos (`910` → `9,10`, "hamburguesa se soja" → "de soja").
 - Allergen numbers are kept but not shown yet.
 - Emoji = the head noun of the dish, picked by keyword in `build-month.mjs` (🥗 salad, 🥣 soup/cream, 🫘 legumes, 🍝 pasta, 🍚 rice, 🐟 fish, 🍗 poultry, 🍳 egg/omelette, 🥔 potato, 🍎 fruit, 🥛 yogurt, 🍞 bread). Add a keyword or an `emoji` field when the build warns.
 
