@@ -2,6 +2,20 @@
 
 All notable changes to School Menu (called Menú Mellis until 0.7.3). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or monthly data = patch.
 
+## [1.2.0] - 2026-12-05
+### Added
+- **Gus talks.** A "read it to me" button under his bubble: Gus says his line, then the day, the lunch and the dinner idea are read aloud. His own lines (the greeting, a day ahead or past, the weekend, a holiday, no classes, no menu yet, a load error, a poke, the secrets) are recorded in Spanish with Piper (`es_ES-sharvard-medium`, speaker 0, at 1.08: a busy little chef), 35 clips, 363 KB, in `speech/`, played by the kit's `kit/speech.js` and kept offline in their own cache. The menu itself is read by the phone's best voice: it changes every month, so recording it would leave clips to keep current after every update; this way a new month needs nothing. Catalan and English use the phone's voice for everything. A tap on Gus says his poke line aloud too. Nothing speaks before a tap or on a day change.
+- **Mute:** the speaker button next to "read it to me" silences Gus, is remembered between visits and goes into "Your data". The voice picker for the phone's voice is in "More".
+- `npm run speech` records the lines, `node kit/tools/speech.mjs --check` (in `npm test`) fails while a line has no clip, `scripts/test-speech.mjs` tests the voice in Chrome, and `.github/workflows/speech.yml` records again when `data/lines.json` changes. Dev dependency `sherpa-onnx-node` 1.13.8.
+
+### Fixed
+- **A tap right after a swipe:** on Android, an arrow (or any button) tapped right after a quick swipe between days could do nothing, because the swipe left the page a fling and Chrome treats a tap that stops a fling as no click. A sideways swipe now never scrolls the page (`touch-action: pan-y pinch-zoom` on the body, and the swipe cancels the page's scrolling once it is clearly sideways), so no fling is left. Pinch zoom works again on the menu (it was off with `touch-action: pan-y`). `test-phone.mjs` swipes at full speed and taps an arrow and the share button 200 ms later; it failed on GitHub's Linux runner before the fix. The 80 ms pause the test made before lifting the finger is gone.
+- What's new no longer runs off the screen with big text (its text column could not shrink).
+
+### Changed
+- **Kit 1.2.1** (from 1.2.0): nothing of School Menu's to remove; the tests look for the news dot as `.kit-dot`.
+- **Smallest supported screen: 360×640** (640×360 in landscape), the RV Labs floor. The browser test checks every screen at 360×640, 390×844, 412×915, 640×360 and 844×390 in light and dark, and with text at 130 % on 360×640 and 160 % on 390×844 (set as the browser's text size); today's lunch without scrolling holds in portrait. The 320×568 checks are gone. The phone test adds an Android phone at 360×640. The body's font size is in `rem` so the phone's text size reaches it.
+
 ## [1.1.1] - 2026-12-05
 ### Fixed
 - **Landscape:** on a phone turned sideways, the day bar's background now spans the whole screen, safe areas included, instead of stopping at the 560 px column (the arrows stay in the column). `test-phone.mjs` checks it with a camera cutout on one side.

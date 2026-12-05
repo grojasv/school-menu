@@ -66,13 +66,16 @@
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; background: var(--bg-color); }
 body {
-  margin: 0; min-height: 100dvh; color: var(--ink); font: 600 17px/1.3 var(--font); overflow-x: hidden;
+  margin: 0; min-height: 100dvh; color: var(--ink); font: 600 1.0625rem/1.3 var(--font); overflow-x: hidden;
   background: var(--bg); background-color: var(--bg-color); background-attachment: fixed;
   padding: 0 max(0px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(0px, env(safe-area-inset-left));
   -webkit-tap-highlight-color: transparent;
+  /* Vertical scrolling and zoom only: a sideways swipe changes the day (today.js) and never scrolls, so it leaves no fling
+     that would eat the next tap. */
+  touch-action: pan-y pinch-zoom; overscroll-behavior-x: none;
 }
 main, .top, .foot { max-width: 560px; margin-inline: auto; }
-main { padding: 0 clamp(10px, 3.6vw, 16px) 4px; touch-action: pan-y; }
+main { padding: 0 clamp(10px, 3.6vw, 16px) 4px; }
 h1, h2, h3 { line-height: 1.1; margin: 0; }
 a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -103,7 +106,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   left: calc(50% - 50vw - var(--off)); right: calc(50% - 50vw + var(--off));
   background: var(--bar); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .arrow { flex: none; width: 48px; height: 48px; border-radius: 16px; border: 2.5px solid var(--edge); color: #fff; box-shadow: var(--pop);
-  font-size: 32px; font-weight: 800; line-height: 1; padding: 0 0 5px; transition: transform 0.1s; }
+  font-size: 32px; font-weight: 800; line-height: 1; padding: 0 0 5px; transition: transform 0.1s; touch-action: manipulation; }
 #prev { background: var(--brand2); }
 #next { background: var(--brand); }
 .arrow:active { transform: translateY(3px); box-shadow: var(--pop-sm); }
@@ -124,6 +127,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bubble::before { content: ""; position: absolute; left: -10px; top: calc(50% - 8px); width: 15px; height: 15px; background: var(--card);
   border-left: 2.5px solid var(--edge); border-bottom: 2.5px solid var(--edge); transform: rotate(45deg); }
 .bubble.pop { animation: pop-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+/* The bubble with Gus's voice under it: "read it to me" and the mute, together. */
+.talk { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.voice { display: flex; flex-wrap: wrap; gap: 6px; }
+.voice .btn { min-height: 38px; padding: 4px 12px; }
+.voice .read { flex: 0 1 auto; min-width: 0; background: var(--brand); white-space: normal; text-align: left; }
+.voice .read:disabled { opacity: 0.45; cursor: default; }
+.voice .mute { flex: none; min-width: 44px; padding: 4px 8px; background: var(--card); color: var(--ink); font-size: 1.05rem; }
+.voice .mute[aria-pressed="true"] { background: var(--yellow); color: #3b2a2a; }
+/* Gus talks: his mouth moves while a line is said (not with reduced motion; the voice itself stays). */
+.talking .mascot .mascot-mouth { animation: talk 0.22s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 30%; }
 .mascot .mascot-body { animation: bob 3s ease-in-out infinite; transform-origin: 100px 210px; }
 .mascot .mascot-eyes { animation: blink 4.2s infinite; transform-box: fill-box; transform-origin: 50% 50%; }
 .mascot .mascot-pupils { transition: transform 0.2s ease; }
@@ -204,7 +217,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- What's new ---------- */
 .news { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 10px; }
-.news li { display: grid; grid-template-columns: 34px 1fr; gap: 8px; margin: 0; border-radius: 18px; }
+.news li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; overflow-wrap: anywhere; margin: 0; border-radius: 18px; }
 .news-emoji { font-size: 1.6rem; line-height: 1; }
 .news small { font-weight: 800; color: var(--muted); letter-spacing: 0.04em; }
 .news p { margin: 2px 0 0; font-weight: 600; }
@@ -265,6 +278,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 @keyframes bob { 50% { transform: translateY(-4px); } }
+@keyframes talk { to { transform: scaleY(0.55); } }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
 @keyframes steam { to { transform: translateY(-5px); opacity: 0.5; } }
 @keyframes twinkle { to { transform: scale(0.7) rotate(20deg); } }

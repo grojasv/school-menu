@@ -121,6 +121,17 @@ test('shareText: a holiday says so, and has no dinner idea when the menu has non
   assert.equal(Menu.shareText(entry('2026-12-07').day, { head: 'H', t, labels }), 'H\nHoliday, no school');
 });
 
+// ---------- read aloud (the phone's voice, after Gus's recorded line) ----------
+const read = { lunch: 'For lunch', dinner: 'And for dinner…', holiday: 'Holiday, no school', noClasses: 'No classes today' };
+test('readText: the day, the lunch, the dinner idea, one sentence each, no emoji', () => {
+  assert.equal(Menu.readText(entry('2026-12-02').day, { date: 'Wednesday 2 December', t, labels: read }),
+    'Wednesday 2 December. For lunch. Lentil and vegetable stew. Baked chicken sausages. Lettuce, sweetcorn and green pepper salad. Fruit. '
+    + 'And for dinner. Minestrone soup with wholemeal pasta. Plain omelette with cheese. Fruit.');
+});
+test('readText: a holiday says so; the first letter of the day is a capital', () => {
+  assert.equal(Menu.readText(entry('2026-12-07').day, { date: 'dilluns, 7 de desembre', t, labels: read }), 'Dilluns, 7 de desembre. Holiday, no school.');
+});
+
 // ---------- the month build (build-month.mjs) ----------
 const canonical = json('data/variants.json').map((v) => v.id);
 test('build: every data/src month rebuilds into exactly the data file the app loads', () => {

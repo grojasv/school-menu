@@ -72,7 +72,19 @@
     return lines.join('\n');
   }
 
-  const Menu = { TZ, todayKey, toDate, keyOf, daysBetween, isWeekend, collect, startPos, missingMonth, rel, mood, shareText };
+  // What the phone's voice reads after Gus's own line (the "read it to me" button): the day, then each dish as a sentence of
+  // its own, then the dinner idea. Whole sentences, no emoji, no symbols: text-to-speech reads them badly.
+  // labels: { lunch, dinner, holiday, noClasses }, already in the language.
+  function readText(day, { date, t, labels }) {
+    const say = (s) => String(s).replace(/[…:.\s]+$/u, '').trim();
+    const parts = [date];
+    if (day.status === 'school') parts.push(labels.lunch, ...day.courses.map((c) => t(c.text)));
+    else parts.push(day.status === 'holiday' ? labels.holiday : labels.noClasses);
+    if (day.dinner) parts.push(labels.dinner, ...day.dinner.items.map((c) => t(c.text)));
+    return parts.map(say).filter(Boolean).map((s) => `${s.charAt(0).toUpperCase()}${s.slice(1)}.`).join(' ');
+  }
+
+  const Menu = { TZ, todayKey, toDate, keyOf, daysBetween, isWeekend, collect, startPos, missingMonth, rel, mood, shareText, readText };
   if (typeof module === 'object' && module.exports) module.exports = Menu;
   else root.Menu = Menu;
 })(typeof self !== 'undefined' ? self : this);

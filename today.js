@@ -29,6 +29,11 @@
     prevDay: { ca: 'Dia anterior', es: 'Día anterior', en: 'Previous day' },
     nextDay: { ca: 'Dia següent', es: 'Día siguiente', en: 'Next day' },
     days: { ca: 'Dies', es: 'Días', en: 'Days' },
+    read: { ca: 'Llegeix-m’ho', es: 'Léemelo', en: 'Read it to me' },
+    readStop: { ca: 'Calla', es: 'Para', en: 'Stop' },
+    lunchRead: { ca: 'Per dinar', es: 'Para comer', en: 'For lunch' },
+    dinnerRead: { ca: 'I per sopar', es: 'Y para cenar', en: 'And for dinner' },
+    mute: { ca: 'Silenci', es: 'Silencio', en: 'Mute' },
   });
 
   let days = [];          // [{ key, day, source }], sorted
@@ -68,7 +73,13 @@
         </nav>
         <section class="hero">
           <button type="button" class="mascot" id="heroMascot" data-act="mascot" aria-label="${esc(t('mascotLabel'))}"></button>
-          <p class="bubble" id="bubble"></p>
+          <div class="talk">
+            <p class="bubble" id="bubble"></p>
+            <div class="voice">
+              <button type="button" class="btn small read" id="readBtn" data-act="read"></button>
+              <button type="button" class="btn small mute" id="muteBtn" data-act="mute" aria-label="${esc(t('mute'))}"></button>
+            </div>
+          </div>
         </section>
         <div class="day" id="day"></div>
         <div class="after">
@@ -84,6 +95,7 @@
   function show(dir) {
     const dayEl = $('day');
     if (!dayEl) return;
+    if (reading) stopReading();
     const entry = days[pos];
     $('prev').disabled = failed || pos <= 0;
     $('next').disabled = failed || pos >= days.length;
@@ -122,9 +134,54 @@
     dayEl.innerHTML = html;
     $('source').innerHTML = source;
     $('heroMascot').innerHTML = App.mascot(moodNow.pose);
-    App.say(moodNow.line);
+    lineNow = App.say(moodNow.line);
+    voiceButtons();
     if (dir) App.fx.dayIn(dayEl, dir);
   }
+
+  // ---------- "read it to me": Gus says his line (recorded in Spanish), then the phone's voice reads the day's menu ----------
+  let lineNow = '';      // Gus's line on screen
+  let reading = 0;       // the read-aloud in progress (a turn number), 0 when none
+  let turn = 0;
+  function voiceButtons() {
+    const read = $('readBtn'), mute = $('muteBtn');
+    if (!read) return;
+    read.innerHTML = `<span aria-hidden="true">${reading ? '⏹' : '🔊'}</span> ${esc(t(reading ? 'readStop' : 'read'))}`;
+    read.disabled = App.muted;
+    read.setAttribute('aria-pressed', String(!!reading));
+    mute.textContent = App.muted ? '🔇' : '🔈';
+    mute.setAttribute('aria-pressed', String(App.muted));
+  }
+  function stopReading() {
+    reading = 0;
+    Kit.speech.stop();
+    voiceButtons();
+  }
+  function menuText() {
+    const entry = days[pos];
+    if (failed || !entry) return '';
+    return Menu.readText(entry.day, { date: $('date').textContent, t,
+      labels: { lunch: t('lunchRead'), dinner: t('dinnerRead'), holiday: t('holiday'), noClasses: t('noClasses') } });
+  }
+  acts.read = () => {
+    if (reading) { stopReading(); return; }
+    if (App.muted) return;
+    const me = reading = ++turn;
+    const done = () => { if (reading === me) { reading = 0; voiceButtons(); } };
+    voiceButtons();
+    const said = App.spoken + 1;
+    App.speak(lineNow || $('bubble').textContent, { onEnd: () => {
+      if (reading !== me) return;
+      if (App.spoken !== said) { done(); return; } // something else was said in between (a secret): stop there
+      const rest = menuText();
+      if (rest) App.speak(rest, { onEnd: done }); else done();
+    } });
+  };
+  acts.mute = () => {
+    if (reading) stopReading();
+    App.setMuted(!App.muted);
+    voiceButtons();
+  };
 
   function go(step) {
     const next = Math.min(days.length, Math.max(0, pos + step));
@@ -137,7 +194,8 @@
   let poseBack = 0;
   acts.mascot = (el) => {
     App.fx.wiggle(el);
-    App.say('poke', null, { pose: 'cheer' });
+    if (reading) { reading = 0; voiceButtons(); } // his poke line cuts the reading
+    App.say('poke', null, { pose: 'cheer', speak: true });
     clearTimeout(poseBack);
     poseBack = setTimeout(() => { if ($('heroMascot') && moodNow) $('heroMascot').innerHTML = App.mascot(moodNow.pose); }, 2400);
   };
@@ -164,20 +222,27 @@
     if (e.key === 'ArrowLeft') go(-1);
     if (e.key === 'ArrowRight') go(1);
   });
-  // A horizontal swipe anywhere on the page; the day follows the finger.
+  // A horizontal swipe anywhere on the page; the day follows the finger. Once the finger is clearly going sideways the
+  // page's own scrolling is cancelled (touchmove preventDefault; style.css also allows only vertical panning), so a swipe
+  // lifted at full speed leaves no fling behind: Chrome treats a tap that stops a fling as no click, and the ‹ › tapped
+  // right after a swipe did nothing (any control: scripts/test-phone.mjs "swipe then tap").
   let touch = null;
   document.addEventListener('touchstart', (e) => {
-    if (!onHome()) return;
+    if (!onHome() || e.touches.length > 1) { touch = null; return; } // two fingers: a pinch, not a swipe
     const p = e.changedTouches[0];
     touch = { x: p.clientX, y: p.clientY, drag: false };
   }, { passive: true });
   document.addEventListener('touchmove', (e) => {
     if (!touch) return;
+    if (e.touches.length > 1) { if (touch.drag) App.fx.springBack($('day')); touch = null; return; }
     const p = e.changedTouches[0];
     const dx = p.clientX - touch.x, dy = p.clientY - touch.y;
     if (!touch.drag && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) touch.drag = true;
-    if (touch.drag) App.fx.drag($('day'), dx, dx < 0 ? $('next').disabled : $('prev').disabled);
-  }, { passive: true });
+    if (touch.drag) {
+      if (e.cancelable) e.preventDefault();
+      App.fx.drag($('day'), dx, dx < 0 ? $('next').disabled : $('prev').disabled);
+    }
+  }, { passive: false });
   document.addEventListener('touchend', (e) => {
     if (!touch) return;
     const p = e.changedTouches[0];

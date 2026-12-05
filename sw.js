@@ -5,11 +5,13 @@
 // installs the new worker, which takes over at once and deletes every older cache; kit/update.js then reloads the page once.
 // SHELL lists every file the app needs offline (scripts/validate.mjs checks that each one exists). The month files
 // (data/YYYY-MM.json) are not listed: the install reads data/index.json and caches the months it names.
-const CACHE = 'school-menu-1.1.1';
+// Gus's recorded voice clips are not listed either: kit/speech.js keeps them in its own cache, `school-menu-speech`, across
+// releases (their file names never change meaning), so this worker leaves that cache and those requests alone.
+const CACHE = 'school-menu-1.2.0';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'fx.js', 'today.js', 'menu.js', 'mascot.js', 'manifest.webmanifest', 'CHANGELOG.md', 'app.json',
-  'kit/core.js', 'kit/intro.js', 'kit/i18n.js', 'kit/update.js', 'kit/install.js', 'kit/news.js', 'kit/footer.js', 'kit/backup.js', 'kit/season.js', 'kit/secrets.js', 'kit/kit.css',
+  'kit/core.js', 'kit/intro.js', 'kit/i18n.js', 'kit/update.js', 'kit/install.js', 'kit/news.js', 'kit/footer.js', 'kit/backup.js', 'kit/season.js', 'kit/secrets.js', 'kit/speech.js', 'kit/kit.css',
   'icons/icon.svg', 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
-  'data/index.json', 'data/variants.json', 'data/lines.json', 'data/news.json'];
+  'data/index.json', 'data/variants.json', 'data/lines.json', 'data/news.json', 'speech/manifest.json'];
 
 const fresh = (u) => new Request(u, { cache: 'reload' });
 self.addEventListener('install', (e) => {
@@ -22,7 +24,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && !k.endsWith('-speech')).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -30,6 +32,7 @@ self.addEventListener('fetch', (e) => {
   const { request } = e;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== location.origin) return;
+  if (/\/speech\/\w+\/[^/]+$/.test(url.pathname)) return; // a voice clip: kit/speech.js caches it itself
   e.respondWith(fetch(request, { cache: 'no-cache' })
     .then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(request, copy)); }

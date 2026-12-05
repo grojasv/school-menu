@@ -1,7 +1,8 @@
 // The app on emulated phones (Google Chrome through playwright-core): node scripts/test-phone.mjs   (part of npm test)
 //   node scripts/test-phone.mjs --live https://grojasv.github.io/school-menu/   a smoke check of the live site instead
 // As close to a phone as Chrome gets without one: an iPhone (Safari's iOS user agent, 390×844 and 375×667, touch, DPR 3)
-// and an Android phone (Chrome's Android user agent, 412×915, touch). Only taps and real touch swipes (CDP touch events):
+// and Android phones (Chrome's Android user agent, 360×640, the smallest supported screen, and 412×915, touch); landscape turns
+// each one (640×360 for the smallest). Only taps and real touch swipes (CDP touch events):
 // no mouse, no hover, no keyboard. Covers every screen by touch (the day, the arrows, a swipe, the languages, Gus, share,
 // What's new, the changelog, More and Your data), the install help each platform gets (and the Android prompt), safe-area
 // padding with viewport-fit=cover (insets simulated through CDP), the app installed (display-mode: standalone, simulated
@@ -25,6 +26,7 @@ const ANDROID_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 
 const PHONES = [
   { name: 'iPhone 390×844', ios: true, userAgent: IOS_UA, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, insets: { top: 47, bottom: 34, left: 0, right: 0 } },
   { name: 'iPhone SE 375×667', ios: true, userAgent: IOS_UA, viewport: { width: 375, height: 667 }, deviceScaleFactor: 3, insets: { top: 20, bottom: 0, left: 0, right: 0 } },
+  { name: 'Android 360×640', ios: false, userAgent: ANDROID_UA, viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, insets: { top: 24, bottom: 0, left: 0, right: 0 } },
   { name: 'Android 412×915', ios: false, userAgent: ANDROID_UA, viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, insets: { top: 24, bottom: 24, left: 0, right: 0 } },
 ];
 const live = process.argv.includes('--live') ? process.argv[process.argv.indexOf('--live') + 1] : null;
@@ -71,13 +73,12 @@ async function open(page, url = URL_) {
   await page.locator('#day .card').first().waitFor();
 }
 const dateIs = (page, s) => page.waitForFunction((x) => document.getElementById('date')?.textContent === x, s, { timeout: 3000 });
-// A real finger: touchStart, moves, a short stop, touchEnd. The stop matters: lifted at full speed, the finger leaves
-// Chrome a fling, and on Linux Chrome eats the next tap for about a second (a tap that stops a fling is no click), so
-// the ‹ tapped right after it did nothing on GitHub's runner. The app only reads how far the finger went.
+// A real finger: touchStart, six quick moves, touchEnd at once, lifted at full speed as people do. That leaves Chrome a
+// fling, and Chrome treats a tap that stops a fling as no click (seen on GitHub's Linux runner): the app must not let a
+// day swipe start one (today.js), so the arrows answer the next tap. The app only reads how far the finger went.
 async function swipe(cdp, from, to, y = 420) {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from, y }] });
   for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from + ((to - from) * i) / 6, y }] });
-  await new Promise((r) => setTimeout(r, 80));
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 async function fits(page, selectors, where) { // nothing wider than the screen, nothing cut by its own box
@@ -101,11 +102,11 @@ async function fits(page, selectors, where) { // nothing wider than the screen, 
   assert.deepEqual(bad, [], where);
 }
 const arrowsOnScreen = (page) => page.evaluate(() => ['prev', 'next'].every((id) => { const b = document.getElementById(id).getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth; }));
-const MAIN = ['.top', '.brand', '.langs button', '.daybar', '.arrow', '.date', '.bubble', '.lunch .dishes li', '.dinner .dishes li', '.source', '#shareBtn', '.foot .ver'];
+const MAIN = ['.top', '.brand', '.langs button', '.daybar', '.arrow', '.date', '.bubble', '.lunch .dishes li', '.dinner .dishes li', '.source', '#shareBtn', '#readBtn', '#muteBtn', '.foot .ver'];
 
 if (live) {
   // ---------- the live site: loads, no errors, the service worker runs the new version, the kit is there ----------
-  for (const phone of [PHONES[0], PHONES[2]]) {
+  for (const phone of [PHONES[0], PHONES[3]]) {
     await test('live: loads, no errors, the new cache controls the page, the kit is present', phone, { sw: true, date: null }, async (page) => {
       await page.goto(URL_);
       await page.locator('#day .card').first().waitFor({ timeout: 15000 });
@@ -138,6 +139,10 @@ if (live) {
       await dateIs(page, 'dimecres, 2 de desembre');
       await page.locator('.langs [data-lang=en]').tap();
       assert.match(await text(page, '.lunch h2'), /For lunch/);
+      await page.locator('#muteBtn').tap();
+      assert.ok(await page.locator('#readBtn').isDisabled(), 'muted by a tap');
+      await page.locator('#muteBtn').tap();
+      assert.ok(await page.locator('#readBtn').isEnabled(), 'sound on again');
       await page.locator('#heroMascot').tap();
       assert.equal(await page.locator('#heroMascot svg').getAttribute('class').then((c) => /pose-cheer/.test(c)), true, 'Gus cheers on a tap');
       await page.locator('#shareBtn').tap();
@@ -157,6 +162,24 @@ if (live) {
       await fits(page, ['.kit-sheet', '.kit-sheet-head h2', '.kit-bk-hint', '.kit-row .kit-btn'], 'More');
       await page.locator('.kit-sheet-x').tap();
       await page.locator('dialog.kit-sheet').waitFor({ state: 'detached' });
+    });
+
+    await test('swipe then tap: after a full-speed swipe, an arrow or the share button tapped 200 ms later still works', phone, {}, async (page, { cdp }) => {
+      await open(page);
+      // left to the next day, ‹ back; right to the day before, › back. A dropped tap leaves the swiped-to day.
+      for (const [from, to, arrow, swiped] of [[300, 60, '#prev', 'dijous, 3 de desembre'], [60, 330, '#next', 'dimarts, 1 de desembre']]) {
+        await swipe(cdp, from, to);
+        await page.waitForTimeout(200);
+        assert.equal(await page.locator('#date').textContent(), swiped, 'the swipe moved a day');
+        await page.locator(arrow).tap();
+        await page.waitForTimeout(900);
+        assert.equal(await page.locator('#date').textContent(), 'dimecres, 2 de desembre', `the swipe moved a day and the ${arrow} tap 200 ms later moved it back`);
+      }
+      // Any other control too: no fling is left to eat its tap.
+      await swipe(cdp, 300, 60);
+      await page.waitForTimeout(200);
+      await page.locator('#shareBtn').tap();
+      await page.waitForFunction(() => window.__shared, null, { timeout: 2000 }).catch(() => assert.fail('the share tap 200 ms after a swipe did nothing'));
     });
 
     // ---------- install help, safe areas, installed ----------
@@ -227,12 +250,12 @@ if (live) {
   }
 
   // ---------- updates and offline, on one phone of each kind ----------
-  for (const phone of [PHONES[0], PHONES[2]]) {
+  for (const phone of [PHONES[0], PHONES[3]]) {
     await test('update flow and offline with a real service worker', phone, { sw: true }, async (page, { ctx }) => {
       bumped = false;
       await open(page);
       await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 8000 });
-      assert.deepEqual(await page.evaluate(() => caches.keys()), [`${ID}-${VERSION}`]);
+      assert.deepEqual(await page.evaluate(async () => (await caches.keys()).filter((k) => !k.endsWith('-speech'))), [`${ID}-${VERSION}`]);
       await page.evaluate(() => { window.__same = 1; });
       bumped = true;
       const reloaded = page.waitForEvent('load', { timeout: 8000 });
@@ -240,7 +263,7 @@ if (live) {
       await reloaded;
       await page.locator('#day .card').first().waitFor();
       assert.equal(await page.evaluate(() => window.__same), undefined, 'the new version reloaded the page once');
-      assert.deepEqual(await page.evaluate(() => caches.keys()), [`${ID}-${VERSION}-next`]);
+      assert.deepEqual(await page.evaluate(async () => (await caches.keys()).filter((k) => !k.endsWith('-speech'))), [`${ID}-${VERSION}-next`]);
       bumped = false;
       await ctx.setOffline(true);
       await page.reload();

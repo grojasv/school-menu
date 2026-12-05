@@ -1,0 +1,7 @@
+{
+  "langs": ["es"],
+  "provider": "piper",
+  "voices": {
+    "es": { "voice": "es_ES-sharvard-medium", "speaker": 0, "speed": 1.08 }
+  }
+}

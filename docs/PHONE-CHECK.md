@@ -11,3 +11,4 @@
 7. **Your data:** «Exporta les meves dades» opens the share sheet (Files, WhatsApp, Drive); «Importa» picks that file back and the language returns.
 8. **Secrets:** five quick taps on Gus, and a long press on the version in the footer, work with a finger, and the long press does not open the phone's text selection menu.
 9. **Dark mode:** with the phone in dark mode, the status bar matches the app and the Santa hat stays visible.
+10. **Voice:** in Spanish, «Léemelo» plays Gus's recorded line and then the phone's voice reads the menu, also with the iPhone's silent switch on; in Catalan a Catalan voice reads it when the phone has one; the speaker button silences him and stays muted after closing the app; a pinch still zooms the menu.

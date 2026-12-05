@@ -1,6 +1,6 @@
 // School Menu: the core (storage, languages, data, the mascot's lines, a tiny router) on the RV Labs kit (kit/, synced from
 // rvlabs-skeleton, never edited here): the kit does the shared parts (languages, footer, install, What's new, the changelog,
-// updates, backup, costumes, secrets), this file the app's own. No tabs, no bottom nav, no sound. The day screen lives in
+// updates, backup, costumes, secrets, the voice), this file the app's own. No tabs, no bottom nav. The day screen lives in
 // today.js and registers itself:
 //   App.routes.home = { render() }    the main screen (#/ or no hash); #/news and #/changelog are here
 //   App.acts[name] = (el, event) => … a tap on any element with data-act="name"
@@ -8,7 +8,7 @@
 //   App.before(async () => …)         any other loading to finish before the first render
 //   Object.assign(App.T, { key: { ca, es, en } })  strings (CA is this app's source and default language)
 window.App = (() => {
-  const VERSION = '1.1.1'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
+  const VERSION = '1.2.0'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree).
   const ID = 'school-menu'; // the repo name: intro key, cache name, URL
   const STORE = 'school-menu'; // the storage prefix: the repo name too
@@ -25,13 +25,14 @@ window.App = (() => {
     updated: { ca: 'Versió nova {v}! Mira les novetats.', es: '¡Nueva versión {v}! Mira las novedades.', en: 'New version {v}! Have a look at what’s new.' },
     bkLang: { ca: 'Idioma: {l}', es: 'Idioma: {l}', en: 'Language: {l}' },
     bkNews: { ca: 'Novetats vistes fins a la {v}', es: 'Novedades vistas hasta la {v}', en: 'What’s new seen up to {v}' },
+    bkMute: { ca: 'Sense so', es: 'Sin sonido', en: 'Sound off' },
   };
   // The kit's strings in this app's own words: the install help as School Menu always said it, and an honest note on
-  // what "Your data" holds here (only the language and the news seen).
+  // what "Your data" holds here (the language, the sound, the voice and the news seen).
   Kit.strings({
     installOther: { ca: 'Obre el menú del navegador (⋮) i tria «Instal·la l’aplicació» o «Afegeix a la pantalla d’inici».', es: 'Abre el menú del navegador (⋮) y elige «Instalar aplicación» o «Añadir a pantalla de inicio».', en: 'Open the browser menu (⋮) and choose “Install app” or “Add to Home screen”.' },
     installIOS: { ca: 'A l’iPhone: toca Compartir ⬆︎ i després «Afegeix a la pantalla d’inici».', es: 'En el iPhone: toca Compartir ⬆︎ y luego «Añadir a pantalla de inicio».', en: 'On iPhone: tap Share ⬆︎, then “Add to Home Screen”.' },
-    bkHint: { ca: 'Aquesta app només desa, en aquest telèfon, l’idioma triat i quines novetats ja has vist. Amb una còpia ho pots passar a un altre telèfon.', es: 'Esta app solo guarda, en este teléfono, el idioma elegido y qué novedades ya has visto. Con una copia puedes pasarlo a otro teléfono.', en: 'This app only keeps your language and which news you have seen, on this phone. A copy moves them to another phone.' },
+    bkHint: { ca: 'Aquesta app només desa, en aquest telèfon, l’idioma triat, si en Gus parla o calla, la veu triada i quines novetats ja has vist. Amb una còpia ho pots passar a un altre telèfon.', es: 'Esta app solo guarda, en este teléfono, el idioma elegido, si Gus habla o calla, la voz elegida y qué novedades ya has visto. Con una copia puedes pasarlo a otro teléfono.', en: 'This app only keeps your language, whether Gus talks or keeps quiet, the voice you picked and which news you have seen, on this phone. A copy moves them to another phone.' },
   });
 
   // ---------- storage and languages (the kit: one prefix; the saved choice, else the old app's, else the phone's, else Catalan) ----------
@@ -80,19 +81,39 @@ window.App = (() => {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toastEl.hidden = true; }, ms);
   }
-  // Gus says a text: in the main screen's bubble when it is there, else in a toast. No voice in this app.
-  function show(text, { pose } = {}) {
+  // ---------- Gus's voice (kit/speech.js): his own lines are recorded in Spanish (speech/), everything else, and Catalan and
+  // English, is read by the phone's best voice. Only ever after a tap. One mute, remembered (school-menu.mute). ----------
+  let muted = store.get('mute') === true;
+  Kit.speech.start({ id: ID, prefix: STORE,
+    onStart: () => document.body.classList.add('talking'), onEnd: () => document.body.classList.remove('talking') });
+  // Says a text aloud unless muted. onEnd: the line is over (ended, cut or muted), once.
+  let spoken = 0; // how many lines were started: a line that follows another checks nothing else spoke in between
+  function speak(text, { onEnd } = {}) {
+    spoken++;
+    if (muted || !text) { onEnd?.(); return; }
+    Kit.speech.say(text, { lang: L.lang, onEnd }).catch(() => { document.body.classList.remove('talking'); });
+  }
+  function setMuted(on) {
+    muted = !!on;
+    store.set('mute', muted);
+    if (muted) Kit.speech.stop();
+    document.dispatchEvent(new Event('mute-change'));
+  }
+
+  // Gus says a text: in the main screen's bubble when it is there, else in a toast; aloud too with { speak: true }.
+  function show(text, { pose, speak: aloud } = {}) {
     const bubble = $('bubble');
     if (bubble) {
       bubble.textContent = text;
       bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
       if (pose && $('heroMascot')) $('heroMascot').innerHTML = mascot(pose);
     } else toast(text, { pose });
+    if (aloud) speak(text);
     return text;
   }
   // Gus says a line from data/lines.json.
   const say = (key, vars, opts) => show(line(key, vars), opts);
-  Kit.config({ say: (text) => show(text, { pose: 'cheer' }), toast: (text) => toast(text) }); // the kit speaks through Gus
+  Kit.config({ say: (text) => show(text, { pose: 'cheer', speak: true }), toast: (text) => toast(text) }); // the kit speaks through Gus (the secrets, a backup restored)
 
   // ---------- secrets: five quick taps on Gus (his own poke line and wiggle still happen on every tap), the Konami
   // code or a long press on the version for the party. Never while the app is busy or the intro plays. ----------
@@ -142,7 +163,7 @@ window.App = (() => {
   Kit.backup.start({
     describe: (d) => {
       const seen = (data.news || []).find((n) => n.id === d.newsSeen);
-      return [LANGS.includes(d.lang) && t('bkLang', { l: NATIVE[d.lang] }), seen && t('bkNews', { v: seen.version })];
+      return [LANGS.includes(d.lang) && t('bkLang', { l: NATIVE[d.lang] }), seen && t('bkNews', { v: seen.version }), (d.mute === true || d.mute === 'true') && t('bkMute')];
     },
   });
 
@@ -172,9 +193,11 @@ window.App = (() => {
   });
 
   return {
-    VERSION, ID, STORE, NAME, LANGS, T, t, esc, $, view, store, data, need, before, mascot, line, say, show, toast, calm,
+    VERSION, ID, STORE, NAME, LANGS, T, t, esc, $, view, store, data, need, before, mascot, line, say, show, toast, calm, speak, setMuted,
     routes, acts, go, route, dateFmt, newsCard, busy: (on, who) => Kit.update.busy(on, who),
     get lang() { return L.lang; },
+    get muted() { return muted; },
+    get spoken() { return spoken; },
     get current() { return current; },
   };
 })();

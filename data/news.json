@@ -1,5 +1,16 @@
 [
   {
+    "id": 7,
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "emoji": "🔊",
+    "text": {
+      "ca": "En Gus ja parla! Toca «Llegeix-m’ho» i et llegeix el menú del dia en veu alta. L’altaveu del costat el fa callar, i se’n recorda.",
+      "es": "¡Gus ya habla! Toca «Léemelo» y te lee el menú del día en voz alta. El altavoz de al lado lo hace callar, y se acuerda.",
+      "en": "Gus talks now! Tap “Read it to me” and he reads the day’s menu out loud. The speaker button next to it keeps him quiet, and remembers."
+    }
+  },
+  {
     "id": 6,
     "version": "1.1.0",
     "date": "2026-12-05",

@@ -5,8 +5,10 @@
 // link), the language switch and its migration from Menú Mellis's key, day navigation (arrows, keys, swipe, across
 // months), the weekend, a holiday, the "not loaded yet" card, a load error, share (sheet and copy fallback), install
 // help, the footer, What's new, the update flow and offline with a real service worker, and that nothing is cut off
-// at 320×568 and 390×844 in light and dark, with today's lunch and the arrows on screen. Any page error fails the test.
-// No sound or speech: this app has none.
+// at the smallest supported screen and above (360×640, 390×844, 412×915, and 640×360, 844×390 in landscape), light and dark,
+// with the arrows always on screen and, in portrait, today's lunch without scrolling; text at 130 % on 360×640 and at 160 %
+// on 390×844. Any page error fails the test.
+// Gus's voice (read it to me, mute, the recordings) is tested in scripts/test-speech.mjs.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,7 +45,8 @@ const DAY = {
 };
 
 let passed = 0, failed = 0;
-async function test(name, { width = 390, height = 844, dark = false, motion = 'no-preference', sw = false, locale = 'ca-ES', date = DAY.school, intro = false, setup, raw, init } = {}, fn) {
+// text: the text size in per cent (130 = 130 %), set as the browser's default font size, as a phone's text-size setting does.
+async function test(name, { width = 390, height = 844, dark = false, motion = 'no-preference', sw = false, locale = 'ca-ES', date = DAY.school, intro = false, setup, raw, init, text = 100 } = {}, fn) {
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', reducedMotion: motion, locale, hasTouch: true, serviceWorkers: sw ? 'allow' : 'block' });
   const page = await ctx.newPage();
   const errors = [];
@@ -68,11 +71,12 @@ async function test(name, { width = 390, height = 844, dark = false, motion = 'n
     requestAnimationFrame(probe);
   }, [STORE, setup, raw, intro]);
   if (init) await page.addInitScript(init);
+  if (text !== 100) await (await ctx.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: Math.round(16 * text / 100), fixed: Math.round(13 * text / 100) } });
   try {
     await fn(page, ctx);
     assert.deepEqual(errors, [], 'page errors');
     passed++;
-  } catch (e) { failed++; console.error(`✗ ${name} (${width}×${height}${dark ? ' dark' : ''})\n  ${e.message.split('\n').slice(0, 10).join('\n  ')}`); }
+  } catch (e) { failed++; console.error(`✗ ${name} (${width}×${height}${dark ? ' dark' : ''}${text !== 100 ? ` text ${text} %` : ''})\n  ${e.message.split('\n').slice(0, 10).join('\n  ')}`); }
   await ctx.close();
 }
 
@@ -109,7 +113,8 @@ async function fits(page, selectors, where) {
   assert.deepEqual(bad, [], where);
 }
 // The app's own rule: today's lunch readable without scrolling, and the ‹ › arrows always on screen (also scrolled down).
-async function lunchOnScreen(page, where) {
+// The lunch part holds in portrait with normal text (the one-screen rule); the arrows everywhere.
+async function lunchOnScreen(page, where, { lunch = true } = {}) {
   const r = await page.evaluate(() => {
     scrollTo(0, 0);
     const rows = [...document.querySelectorAll('.lunch .dishes li')], last = rows.at(-1).getBoundingClientRect();
@@ -120,35 +125,46 @@ async function lunchOnScreen(page, where) {
     scrollTo(0, 0);
     return { lastBottom: Math.round(last.bottom), h: innerHeight, top, scrolled };
   });
-  assert.ok(r.lastBottom <= r.h, `${where}: the last lunch course ends at ${r.lastBottom}px, the screen is ${r.h}px`);
+  if (lunch) assert.ok(r.lastBottom <= r.h, `${where}: the last lunch course ends at ${r.lastBottom}px, the screen is ${r.h}px`);
   assert.ok(r.top && r.scrolled, `${where}: the day arrows leave the screen (top ${r.top}, scrolled ${r.scrolled})`);
 }
 const SHELL = ['.top', '.brand', '.langs button', '.foot .ver'];
 const DAYBAR = ['.daybar', '.arrow', '.daytitle', '.date', '.hero', '.mascot', '.bubble'];
 
-// ---------- every screen at both phone sizes, light and dark ----------
-for (const [width, height] of [[320, 568], [390, 844]]) for (const dark of [false, true]) {
-  await test('screens fit: a school day, a holiday, not loaded yet, What\'s new, changelog', { width, height, dark }, async (page) => {
-    await open(page);
-    await fits(page, [...SHELL, ...DAYBAR, '.lunch', '.lunch .dishes li', '.dinner', '.dinner .dishes li', '.source', '#shareBtn', '#installBtn'], 'school day (CA)');
-    await lunchOnScreen(page, 'school day (CA)');
-    await page.locator('.langs [data-lang=en]').click();
-    await fits(page, [...SHELL, ...DAYBAR, '.lunch .dishes li', '.dinner .dishes li'], 'school day (EN)');
-    await lunchOnScreen(page, 'school day (EN)');
-    await page.clock.setFixedTime(new Date(DAY.holiday));
-    await open(page);
-    await fits(page, [...SHELL, ...DAYBAR, '.closed', '.closed h2', '.closed p'], 'holiday');
-    await page.clock.setFixedTime(new Date(DAY.stale));
-    await open(page);
-    await fits(page, [...SHELL, ...DAYBAR, '.missing', '.missing .btn'], 'not loaded yet');
-    await page.goto(`${URL_}#/news`);
-    await page.locator('.news li').first().waitFor();
-    await fits(page, [...SHELL, '.back', '.news li', '.news p'], 'What\'s new');
-    await page.locator('a[href="#/changelog"]').click();
-    await page.locator('#clog h3').first().waitFor();
-    await fits(page, [...SHELL, '#clog', '#clog li'], 'changelog');
-  });
+// ---------- every screen at every supported size, light and dark; bigger text ----------
+const SIZES = [[360, 640], [390, 844], [412, 915], [640, 360], [844, 390]];
+const everyScreen = async (page, { lunch }) => {
+  await open(page);
+  await fits(page, [...SHELL, ...DAYBAR, '.lunch', '.lunch .dishes li', '.dinner', '.dinner .dishes li', '.source', '#shareBtn', '#readBtn', '#installBtn'], 'school day (CA)');
+  await lunchOnScreen(page, 'school day (CA)', { lunch });
+  await page.locator('.langs [data-lang=en]').click();
+  await fits(page, [...SHELL, ...DAYBAR, '.lunch .dishes li', '.dinner .dishes li', '#readBtn'], 'school day (EN)');
+  await lunchOnScreen(page, 'school day (EN)', { lunch });
+  await page.clock.setFixedTime(new Date(DAY.holiday));
+  await open(page);
+  await fits(page, [...SHELL, ...DAYBAR, '.closed', '.closed h2', '.closed p', '#readBtn'], 'holiday');
+  await page.clock.setFixedTime(new Date(DAY.stale));
+  await open(page);
+  await fits(page, [...SHELL, ...DAYBAR, '.missing', '.missing .btn'], 'not loaded yet');
+  await page.goto(`${URL_}#/news`);
+  await page.locator('.news li').first().waitFor();
+  await fits(page, [...SHELL, '.back', '.news li', '.news p'], 'What\'s new');
+  await page.locator('a[href="#/changelog"]').click();
+  await page.locator('#clog h3').first().waitFor();
+  await fits(page, [...SHELL, '#clog', '#clog li'], 'changelog');
+  await page.goto(URL_);
+  await page.locator('#day .card').first().waitFor();
+  await page.locator('.foot .kit-more-btn').click();
+  await page.locator('.kit-more-backup .kit-bk-export').waitFor();
+  const more = ['.kit-sheet', '.kit-sheet-head h2', '.kit-bk-hint', '.kit-row .kit-btn'];
+  if (await page.locator('.kit-sheet select').count()) more.push('.kit-sheet select'); // the voice picker, when Chrome has voices
+  await fits(page, more, 'More');
+};
+for (const [width, height] of SIZES) for (const dark of [false, true]) {
+  await test('screens fit: a school day, a holiday, not loaded yet, What\'s new, changelog, More', { width, height, dark }, (page) => everyScreen(page, { lunch: height > width }));
 }
+await test('text at 130 % on the floor: screens fit, the arrows on screen', { width: 360, height: 640, text: 130 }, (page) => everyScreen(page, { lunch: false }));
+await test('text at 160 % on 390×844: screens fit, the arrows on screen', { width: 390, height: 844, text: 160 }, (page) => everyScreen(page, { lunch: false }));
 
 // ---------- the intro ----------
 await test('intro: plays with no flash of the menu, a tap skips it, no replay, ?intro forces it, the app works after', { intro: true }, async (page) => {
@@ -218,7 +234,7 @@ await test('languages: the choice saved by Menú Mellis is moved to the new key,
   assert.equal(await page.evaluate(() => localStorage.getItem('menu-mellis.lang')), null, 'the old key is gone');
   assert.equal(await stored(page, 'newsSeen'), 4, 'the news since Menú Mellis count as unseen, the rename included');
   assert.ok(await page.locator('.news-card').isVisible(), 'the news card shows');
-  assert.equal(await page.locator('.foot .dot').count(), 1);
+  assert.equal(await page.locator('.foot .kit-dot').count(), 1);
   await page.locator('.news-card').click();
   await page.locator('.news li').first().waitFor();
   assert.match(await page.locator('.news').innerText(), /Menú Mellis is now School Menu/, 'the rename news is there');
@@ -345,7 +361,7 @@ await test('shell: footer, What\'s new, install help, Gus on a tap', {}, async (
   await page.evaluate((id) => localStorage.setItem(`${id}.newsSeen`, '0'), STORE); // as if a release came out since the last visit
   await page.reload();
   await page.locator('.news-card').waitFor();
-  assert.equal(await page.locator('.foot .dot').count(), 1, 'the footer marks the news');
+  assert.equal(await page.locator('.foot .kit-dot').count(), 1, 'the footer marks the news');
   await page.locator('.foot .ver a[href="#/news"]').click();
   await page.locator('.news li').first().waitFor();
   assert.equal(await page.locator('.news li').count(), JSON.parse(readFileSync(join(ROOT, 'data/news.json'), 'utf8')).length);
@@ -355,7 +371,7 @@ await test('shell: footer, What\'s new, install help, Gus on a tap', {}, async (
   await page.goto(URL_);
   await page.locator('#day .card').first().waitFor();
   assert.equal(await page.locator('.news-card').count(), 0, 'seen news leave the main screen');
-  assert.equal(await page.locator('.foot .dot').count(), 0);
+  assert.equal(await page.locator('.foot .kit-dot').count(), 0);
   assert.ok(await page.locator('#installHelp').isHidden());
   await page.locator('#installBtn').click(); // no install prompt in a test browser: the help shows instead
   assert.ok(await page.locator('#installHelp').isVisible(), 'the install help shows when the browser cannot prompt');
@@ -482,7 +498,7 @@ await test('updates: no reload on first install, waits while busy, reloads once,
   await page.evaluate(() => { window.__same = 1; });
   await page.waitForTimeout(400);
   assert.equal(await page.evaluate(() => window.__same), 1, 'the first install does not reload the page');
-  assert.deepEqual(await page.evaluate(() => caches.keys()), [`${ID}-${VERSION}`], 'the cache is named after the version');
+  assert.deepEqual(await page.evaluate(async () => (await caches.keys()).filter((k) => !k.endsWith('-speech'))), [`${ID}-${VERSION}`], 'the cache is named after the version');
   const months = JSON.parse(readFileSync(join(ROOT, 'data/index.json'), 'utf8')).months;
   const cached = await page.evaluate((c) => caches.open(c).then((x) => x.keys()).then((k) => k.map((r) => new URL(r.url).pathname)), `${ID}-${VERSION}`);
   for (const m of months) assert.ok(cached.includes(`/data/${m}.json`), `the install caches data/${m}.json`);
@@ -496,7 +512,7 @@ await test('updates: no reload on first install, waits while busy, reloads once,
   await reloaded;
   await page.locator('#day .card').first().waitFor();
   assert.equal(await page.evaluate(() => window.__same), undefined, 'reloaded once the app was free');
-  assert.deepEqual(await page.evaluate(() => caches.keys()), [`${ID}-${VERSION}-next`], 'the old cache is gone');
+  assert.deepEqual(await page.evaluate(async () => (await caches.keys()).filter((k) => !k.endsWith('-speech'))), [`${ID}-${VERSION}-next`], 'the old cache is gone');
   bumped = false;
   await ctx.setOffline(true);
   await page.reload();

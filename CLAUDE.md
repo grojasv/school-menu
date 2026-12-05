@@ -1,7 +1,7 @@
 # School Menu: project rules
 
 Phone-first page with the CIDE school lunch for today (and the school's dinner idea), from the monthly menu PDF. Called Menú Mellis until
-0.7.3. Gus, a little tomato-red cooking pot in a chef's hat, is the mascot; he talks in a speech bubble (no sound, no voice). Plain HTML/CSS/JS,
+0.7.3. Gus, a little tomato-red cooking pot in a chef's hat, is the mascot; he talks in a speech bubble, and aloud after a tap: his own lines in a recorded Spanish voice (`speech/`), the menu and the other languages in the phone's voice (1.2.0). Plain HTML/CSS/JS,
 no build step, GitHub Pages under `/school-menu/` (relative paths only). Built on the RV Labs skeleton's shell and the RV Labs kit (grojasv/rvlabs-skeleton,
 `docs/CONVENTIONS.md`, `docs/KIT.md`). The plan and decisions are in `SPEC.md`; the data pipeline, the monthly update and reading the PDF in `docs/DEVELOPMENT.md`.
 
@@ -16,7 +16,8 @@ no build step, GitHub Pages under `/school-menu/` (relative paths only). Built o
 - `today.js`: the one screen (registers `App.routes.home`). `menu.js`: its pure rules, UMD, tested in `scripts/test.mjs`.
 - `fx.js`: effects only (intro, day animations, confetti, eyes). Never changes data; everything is skipped with `prefers-reduced-motion`. `?intro` forces the intro.
 - `mascot.js`: Gus as SVG (`Mascot.svg(pose)`, `Mascot.head(pose)`; poses idle, cheer, holiday, think), UMD so the scripts reuse it.
-- `data/lines.json`, `data/news.json`: Gus's lines and What's new. `data/variants.json`, `data/index.json`, `data/YYYY-MM.json` (generated), `data/src/YYYY-MM.json` (the source): the menu.
+- `data/lines.json`, `data/news.json`: Gus's lines and What's new.
+- `speech/`: Gus's recorded voice (`config.json` the Piper voice, `phrases.mjs` what is recorded: his lines only, `manifest.json` and `es/*.m4a` from `npm run speech`). `kit/speech.js` plays a clip when a line has one, else the phone's voice. The menu is never recorded: it changes every month and the phone reads it, so a new month needs no recording. A changed line in `data/lines.json` needs `npm run speech` (or `.github/workflows/speech.yml` records it on push); `npm test` fails until then. `data/variants.json`, `data/index.json`, `data/YYYY-MM.json` (generated), `data/src/YYYY-MM.json` (the source): the menu.
 - `scripts/`: `fetch-menu.mjs`, `watch-menu.mjs`, `split-pdf.mjs`, `build-month.mjs` (the pipeline); `validate.mjs`, `test.mjs`, `test-browser.mjs`, `test-phone.mjs` (the checks); `make-icons.mjs`, `og.mjs`, `shots.mjs`, `frame.mjs`, `serve.mjs`.
 - `raw/`: downloaded PDFs and page splits, if you keep any. **Gitignored. Never commit them.**
 
@@ -42,11 +43,16 @@ no build step, GitHub Pages under `/school-menu/` (relative paths only). Built o
 - News items have stable ids, never reused or renumbered.
 
 ## Rules
-- `npm test` must pass before every commit: `validate.mjs`, the kit check, the app.json check, `test.mjs`, `test-browser.mjs` and `test-phone.mjs` (real Chrome
+- `npm test` must pass before every commit: `validate.mjs`, the kit check, the app.json check, the speech check, `test.mjs`, `test-speech.mjs`, `test-browser.mjs` and `test-phone.mjs` (real Chrome
   through playwright-core, emulated iPhone and Android for the last; `npm install` once). CI (`.github/workflows/test.yml`, the skeleton's) runs it on every push.
 - Every rule change in `menu.js` or `build-month.mjs` gets a test. Every UI change gets a browser test, including the sizes below.
-- **Small phones:** today's lunch readable at **320×568** without scrolling, and the ‹ › arrows always on screen (sticky day bar). Check 320×568
-  and 390×844, light and dark, after any UI change (`test-browser.mjs` does). Run with `npm start` (port 8765).
+- **Smallest supported screen: 360×640** (640×360 in landscape); below it is not supported or tested. At 360×640 in portrait today's lunch is
+  readable without scrolling, and the ‹ › arrows are always on screen (sticky day bar) at every size. `test-browser.mjs` checks 360×640, 390×844,
+  412×915, 640×360 and 844×390 in light and dark, and text at 130 % on 360×640 and 160 % on 390×844 (font sizes that should follow the phone's
+  text size are in `rem`). Run with `npm start` (port 8765).
+- **Voice:** nothing speaks before a tap or on a day change; one mute (`school-menu.mute`) silences everything and the app works fully muted.
+- **Swipes:** a sideways swipe never scrolls the page (`touch-action: pan-y pinch-zoom` on the body, touchmove preventDefault once the swipe is
+  sideways), so it leaves no fling that would eat the next tap. `test-phone.mjs` "swipe then tap" checks it at full speed.
 - Everything on the phone is in `localStorage` under `school-menu.*` through `App.store` (the kit uses the same prefix; never rename it; the only exception:
   the one-time read of Menú Mellis's `menu-mellis.lang`). A new key that matters to a family goes into the backup by itself (every key under the prefix). Anything that must not be cut by an update reload calls `App.busy(true)` and then `App.busy(false)`.
 - Release: `VERSION` in `app.js`, a new section on top of `CHANGELOG.md` (Keep a Changelog + SemVer, `## [x.y.z] - YYYY-MM-DD`), `CACHE` in `sw.js`

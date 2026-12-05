@@ -31,16 +31,26 @@ npm test                         # all of the below, must pass before every comm
 node scripts/validate.mjs        # the menu data, strings in CA/ES/EN, Gus's lines, news, one version, the service worker list, index.html tags
 node kit/tools/check.mjs         # kit/ is an untouched copy (every file matches kit/MANIFEST.json)
 node kit/tools/app-json.mjs      # app.json is valid and every place that repeats it agrees (--write fixes them)
+node kit/tools/speech.mjs --check  # every line of Gus's has its Spanish clip, and no clip is stale
 node scripts/test.mjs            # menu.js, the month build (data/src rebuilds into data/ exactly) and the mascot
+node scripts/test-speech.mjs     # the voice: clips play, the phone reads the rest, read it to me, mute, the voice picker
 node scripts/test-browser.mjs    # real Chrome with a fixed clock: intro, languages, days, weekend, holiday, not loaded yet,
                                  # share, footer, What's new, costumes, backup round trip, secrets, updates, offline,
-                                 # sizes 320×568 and 390×844 in light and dark
-node scripts/test-phone.mjs      # emulated iPhone (390×844, 375×667) and Android (412×915), touch only: every screen, install help,
+                                 # sizes 360×640, 390×844, 412×915, 640×360, 844×390 in light and dark,
+                                 # text at 130 % on 360×640 and 160 % on 390×844
+node scripts/test-phone.mjs      # emulated iPhone (390×844, 375×667) and Android (360×640, 412×915), touch only: every screen, a swipe then a tap, install help,
                                  # safe areas, installed mode, landscape, text at 130 %, updates, offline
 npm run smoke                    # after a release is live: the live site on the emulated iPhone and Android
 ```
 CI (`.github/workflows/test.yml`, the skeleton's file unchanged) runs the kit check and `npm test` on Ubuntu with Google Chrome on every push.
 What only a real phone can confirm is in [PHONE-CHECK.md](PHONE-CHECK.md).
+
+## Gus's voice
+`npm run speech` records Gus's own lines (`data/lines.json`) in Spanish with Piper (the open-source voice; `sherpa-onnx-node` 1.13.8, `afconvert` on the Mac),
+into `speech/es/` and `speech/manifest.json`; commit them. `.github/workflows/speech.yml` does the same on GitHub when `data/lines.json` changes.
+The voice is `es_ES-sharvard-medium`, speaker 0, at 1.08: a busy little chef, quicker than El Titán who uses the same model at 0.95.
+The monthly menu is not recorded: the "read it to me" button plays Gus's line, then the phone's voice reads the day and the dishes,
+so `/update-menu` needs no voice step and a new month can never leave the voice out of date. Catalan and English use the phone's voice for everything.
 
 ## The RV Labs kit
 `kit/` is a copy of the kit in grojasv/rvlabs-skeleton (`docs/KIT.md` there). **Never edit it here**: change the kit in the skeleton, then
