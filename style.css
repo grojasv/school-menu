@@ -291,3 +291,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- the kit's pieces in Gus's kitchen (kit/kit.css loads first; these win) ---------- */
 .foot .kit-more-btn { text-decoration: none; font-weight: inherit; }
 .foot .kit-more-btn:hover { text-decoration: underline; }
+.foot .ver > * { white-space: nowrap; } /* on a narrow phone the line wraps between its parts, never inside "RV Labs" */

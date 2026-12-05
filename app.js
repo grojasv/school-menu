@@ -14,6 +14,7 @@ window.App = (() => {
   const STORE = 'school-menu'; // the storage prefix: the repo name too
   const NAME = 'School Menu';
   const LANGS = ['ca', 'es', 'en'];
+  const NATIVE = { ca: 'Català', es: 'Español', en: 'English' }; // each language in its own words
   // Menú Mellis, this app's old name, kept the language under this key. Same origin (grojasv.github.io), so it is
   // read once, moved under the new prefix and removed.
   const LEGACY_LANG = 'menu-mellis.lang';
@@ -22,7 +23,6 @@ window.App = (() => {
   const T = {
     mascotLabel: { ca: 'En Gus, l’olla xef', es: 'Gus, la olla chef', en: 'Gus, the chef pot' },
     updated: { ca: 'Versió nova {v}! Mira les novetats.', es: '¡Nueva versión {v}! Mira las novedades.', en: 'New version {v}! Have a look at what’s new.' },
-    langName: { ca: 'català', es: 'castellano', en: 'English' },
     bkLang: { ca: 'Idioma: {l}', es: 'Idioma: {l}', en: 'Language: {l}' },
     bkNews: { ca: 'Novetats vistes fins a la {v}', es: 'Novedades vistas hasta la {v}', en: 'What’s new seen up to {v}' },
   };
@@ -130,6 +130,15 @@ window.App = (() => {
   L.onChange(() => { $('brandHead')?.setAttribute('title', t('mascotLabel')); footer.render(); route(); });
   window.addEventListener('hashchange', route);
   if ($('brandHead') && window.Mascot) $('brandHead').innerHTML = window.Mascot.head('idle');
+
+  // ---------- backup: "Your data" in the footer's More sheet. Small and honest: the language and the news seen
+  // (lastVersion stays out, app.json backup.skip). The file says so before an import replaces anything. ----------
+  Kit.backup.start({
+    describe: (d) => {
+      const seen = (data.news || []).find((n) => n.id === d.newsSeen);
+      return [LANGS.includes(d.lang) && t('bkLang', { l: NATIVE[d.lang] }), seen && t('bkNews', { v: seen.version })];
+    },
+  });
 
   // ---------- seasonal costumes: app.json says where they go on Gus (a Santa hat in place of the chef's hat, …) ----------
   Kit.season.start();

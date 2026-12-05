@@ -389,6 +389,48 @@ await test('costumes: ?season=none takes it off; in summer no second pair of sun
   assert.equal((await costume(page)).chefHat, true, 'summer keeps the chef\'s hat');
 });
 
+// ---------- backup and restore (kit/backup.js): the language and the news seen, round trip ----------
+await test('backup: export, wipe, import: the language and the news seen come back; another app\'s file is refused', { locale: 'de-DE' }, async (page) => {
+  await open(page);
+  await page.locator('.langs [data-lang=es]').click();
+  const latest = await stored(page, 'newsSeen');
+  await page.locator('.foot .kit-more-btn').click();
+  const sec = page.locator('.kit-more-backup');
+  await sec.waitFor();
+  assert.match(await sec.innerText(), /solo guarda, en este teléfono, el idioma elegido/, 'it says what it holds');
+  const [download] = await Promise.all([page.waitForEvent('download'), sec.locator('.kit-bk-export').click()]);
+  assert.match(download.suggestedFilename(), new RegExp(`^${ID}-\\d{4}-\\d{2}-\\d{2}\\.json$`));
+  const saved = await download.path();
+  const file = JSON.parse(readFileSync(saved, 'utf8'));
+  assert.equal(file.app, ID);
+  assert.deepEqual(Object.keys(file.data).sort(), ['lang', 'newsSeen'], 'only the language and the news seen (no lastVersion, no backupAt)');
+  assert.equal(file.data.lang, 'es');
+  assert.ok(await stored(page, 'backupAt'), 'the export is remembered');
+  // A new phone: nothing saved.
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(URL_);
+  await page.locator('#day .card').first().waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'ca', 'wiped: back to Catalan');
+  await page.locator('.foot .kit-more-btn').click();
+  await sec.waitFor();
+  // another app's copy first: refused, and it says whose it is
+  await sec.locator('input[type=file]').setInputFiles({ name: 'other.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ rvlabs: 'backup', app: 'padel-score', data: { lang: 'en' } })) });
+  await sec.locator('.kit-bk-msg:not([hidden])').waitFor();
+  assert.match(await sec.locator('.kit-bk-msg').innerText(), /padel-score/);
+  await sec.locator('input[type=file]').setInputFiles(saved);
+  await sec.locator('.kit-bk-confirm').waitFor();
+  const facts = await sec.locator('.kit-bk-facts').innerText();
+  assert.match(facts, /Idioma: Español/);
+  assert.match(facts, /Novetats vistes fins a la \d+\.\d+\.\d+/);
+  const reloaded = page.waitForEvent('load');
+  await sec.locator('.kit-bk-yes').click();
+  await reloaded;
+  await page.locator('#day .card').first().waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'es', 'the language is back');
+  assert.equal(await stored(page, 'newsSeen'), latest, 'the news seen are back');
+  assert.equal(await page.locator('.news-card').count(), 0, 'so no old news shows as new');
+});
+
 // ---------- updates and offline (a real service worker) ----------
 await test('updates: no reload on first install, waits while busy, reloads once, works offline', { sw: true, locale: 'en-GB' }, async (page, ctx) => {
   bumped = false;
