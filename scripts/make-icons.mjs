@@ -1,57 +1,58 @@
-#!/usr/bin/env node
-// Builds the app icons (twins' heads on the pink→purple lab gradient) from code, so they match app.js's twins.
-//   node scripts/make-icons.mjs        (needs uv: rasterizes with resvg-py, nothing installed globally)
-// Writes icons/icon.svg (favicon), icon-192.png, icon-512.png (also maskable: art stays inside the safe circle)
-// and apple-touch-icon.png (180, opaque).
-import { execFileSync } from 'node:child_process';
+// Builds the app icons and the README mascot from mascot.js: node scripts/make-icons.mjs [--svg-only]
+// Writes icons/icon.svg (the favicon), icons/favicon-32.png, icon-192.png, icon-512.png, apple-touch-icon.png (180, opaque),
+// icons/maskable-512.png (Gus inside the maskable safe circle) and docs/mascot.svg (the whole mascot, for the README).
+// The PNGs are drawn by Google Chrome through playwright-core: no other tools.
+import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const OUT = join(resolve(dirname(fileURLToPath(import.meta.url)), '..'), 'icons');
-const INK = '#3a3a5c';
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(import.meta.url);
+const Mascot = require(join(root, 'mascot.js'));
+const ICON_BG = '#13806f', RING = '#ffd23f', INK = '#3b2a2a'; // teal, so the red pot stands out
+// The rays are the background mixed with a little white, so they follow any background colour.
+const RAYS = `#${[1, 3, 5].map((i) => Math.round(parseInt(ICON_BG.slice(i, i + 2), 16) * 0.86 + 255 * 0.14).toString(16).padStart(2, '0')).join('')}`;
+mkdirSync(join(root, 'icons'), { recursive: true });
+mkdirSync(join(root, 'docs'), { recursive: true });
 
-// Same drawing as twinsSVG({ headsOnly: true }) in app.js.
-const kid = (x, goggles, accent) => {
-  const hair = `M${x - 38} 78 q-6 -38 38 -42 q42 0 40 40 q-14 -18 -40 -14 q-24 -2 -38 16 z`
-    + `M${x - 34} 70 q-28 8 -26 44 q4 14 16 4 q-8 -22 12 -40 z`
-    + `M${x + 34} 70 q28 8 26 44 q-4 14 -16 4 q8 -22 -12 -40 z`;
-  const bow = (bx) => `<path d="M${bx} 72 l-11 -8 v16 z M${bx} 72 l11 -8 v16 z" fill="${accent}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${bx}" cy="72" r="4" fill="${accent}" stroke="${INK}" stroke-width="2.5"/>`;
-  return `<circle cx="${x}" cy="88" r="38" fill="#ffd9b8" stroke="${INK}" stroke-width="3"/>
-    <path d="${hair}" fill="#6b3f2a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-    ${bow(x - 40)}${bow(x + 40)}
-    <rect x="${x - 38}" y="62" width="76" height="8" rx="4" fill="${INK}"/>
-    <circle cx="${x - 14}" cy="64" r="11" fill="${goggles}" stroke="${INK}" stroke-width="3"/>
-    <circle cx="${x + 14}" cy="64" r="11" fill="${goggles}" stroke="${INK}" stroke-width="3"/>
-    <circle cx="${x - 22}" cy="104" r="6" fill="#ff9ec7" opacity=".7"/><circle cx="${x + 22}" cy="104" r="6" fill="#ff9ec7" opacity=".7"/>
-    <circle cx="${x - 12}" cy="92" r="3.5" fill="${INK}"/><circle cx="${x + 12}" cy="92" r="3.5" fill="${INK}"/>
-    <path d="M${x - 8} 104 q8 7 16 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
-};
-
-// 512×512, full bleed. Heads (viewBox 34 24 232 104) scaled to 340 px wide, on a white plate, inside the
-// maskable safe circle (radius 205 around the centre).
-const s = 340 / 232;
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#ff6fb5"/><stop offset="1" stop-color="#9b5de5"/></linearGradient></defs>
-  <rect width="512" height="512" fill="url(#g)"/>
-  <ellipse cx="256" cy="300" rx="190" ry="62" fill="#3a3a5c" opacity=".25"/>
-  <ellipse cx="256" cy="290" rx="190" ry="62" fill="#fff" stroke="${INK}" stroke-width="8"/>
-  <ellipse cx="256" cy="290" rx="140" ry="40" fill="none" stroke="#efe6f7" stroke-width="8"/>
-  <g transform="translate(${256 - (34 + 116) * s} ${262 - (24 + 104) * s}) scale(${s})">
-    ${kid(100, '#ffb3d9', '#ff6fb5')}${kid(200, '#d4b8ff', '#9b5de5')}
-  </g>
+// Rays around the centre, a ring, and the mascot's head. `head` is its size in px on the 512 canvas:
+// 450 fills the icon (readable at 16 px); 330 keeps it inside the maskable safe circle (radius 205).
+function icon(head) {
+  let rays = '';
+  for (let i = 0; i < 24; i += 2) {
+    const p = (a) => `${(256 + 400 * Math.cos(a)).toFixed(1)},${(256 + 400 * Math.sin(a)).toFixed(1)}`;
+    rays += `<polygon points="256,256 ${p((i * Math.PI) / 12)} ${p(((i + 1) * Math.PI) / 12)}" fill="${RAYS}"/>`;
+  }
+  const r = head * 0.42;
+  const svg = Mascot.head('idle').replace('<svg ', `<svg x="${256 - head / 2}" y="${256 - head / 2}" width="${head}" height="${head}" `);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<rect width="512" height="512" fill="${ICON_BG}"/>
+${rays}
+<circle cx="256" cy="${256 + head * 0.08}" r="${r.toFixed(0)}" fill="${RING}" stroke="${INK}" stroke-width="${Math.max(4, head / 60).toFixed(0)}"/>
+${svg}
 </svg>
 `;
+}
 
-mkdirSync(OUT, { recursive: true });
-writeFileSync(join(OUT, 'icon.svg'), svg);
-const py = `
-import sys, resvg_py
-src = sys.argv[1]
-for name, size in [("icon-192.png", 192), ("icon-512.png", 512), ("apple-touch-icon.png", 180)]:
-    png = resvg_py.svg_to_bytes(svg_path=src + "/icon.svg", width=size, height=size)
-    open(src + "/" + name, "wb").write(bytes(png))
-    print(name, size)
-`;
-console.log(execFileSync('uv', ['run', '-q', '--with', 'resvg-py', 'python', '-I', '-c', py, OUT], { encoding: 'utf8' }).trim());
+const favicon = icon(470), maskable = icon(330);
+writeFileSync(join(root, 'icons', 'icon.svg'), favicon);
+writeFileSync(join(root, 'docs', 'mascot.svg'), Mascot.svg('cheer') + '\n');
+console.log('icons/icon.svg\ndocs/mascot.svg');
+if (process.argv.includes('--svg-only')) process.exit(0);
+
+const { chromium } = await import('playwright-core');
+const browser = await chromium.launch({ channel: 'chrome' });
+async function png(svg, size, name) {
+  const page = await browser.newPage({ viewport: { width: size, height: size }, deviceScaleFactor: 1 });
+  await page.setContent(`<style>html,body{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${svg}`);
+  await page.screenshot({ path: join(root, 'icons', name) });
+  await page.close();
+  console.log(`icons/${name} ${size}`);
+}
+await png(favicon, 32, 'favicon-32.png');
+await png(favicon, 180, 'apple-touch-icon.png');
+await png(favicon, 192, 'icon-192.png');
+await png(favicon, 512, 'icon-512.png');
+await png(maskable, 512, 'maskable-512.png');
+await browser.close();

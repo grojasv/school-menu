@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" class="mascot-svg pose-cheer" role="img" aria-label="Gus"><ellipse class="mascot-shadow" cx="100" cy="212" rx="52" ry="6" fill="#3b2a2a" opacity="0.16"/>
+    <g class="mascot-body">
+      <ellipse cx="76" cy="203" rx="13" ry="7" fill="#3b2a2a"/>
+      <ellipse cx="124" cy="203" rx="13" ry="7" fill="#3b2a2a"/>
+      <g class="mascot-arm mascot-arm-l">
+      <path d="M44,166 Q22,160 14,138" fill="none" stroke="#3b2a2a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="13" cy="135" r="9" fill="#ffffff" stroke="#3b2a2a" stroke-width="3.5"/></g><g class="mascot-arm mascot-arm-r">
+      <path d="M156,166 Q178,160 186,138" fill="none" stroke="#3b2a2a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="187" cy="135" r="9" fill="#ffffff" stroke="#3b2a2a" stroke-width="3.5"/></g>
+      <path d="M42,114 H26 Q18,114 18,122 Q18,130 26,130 H42"
+      fill="#c9452a" stroke="#3b2a2a" stroke-width="4" stroke-linejoin="round"/><path d="M158,114 H174 Q182,114 182,122 Q182,130 174,130 H158"
+      fill="#c9452a" stroke="#3b2a2a" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M42,108 H158 V172 Q158,202 128,202 H72 Q42,202 42,172 Z" fill="#f0603e"/>
+      <path d="M146,118 V170 Q146,190 126,192" fill="none" stroke="#c9452a" stroke-width="9" stroke-linecap="round" opacity="0.7"/>
+      <path d="M54,122 V158" stroke="#ff9a7c" stroke-width="7" stroke-linecap="round"/>
+      <path d="M42,108 H158 V172 Q158,202 128,202 H72 Q42,202 42,172 Z" fill="none" stroke="#3b2a2a" stroke-width="4" stroke-linejoin="round"/>
+      <g class="mascot-hat" transform="translate(0,-9) rotate(4 100 98)">
+      <circle cx="70" cy="62" r="20" fill="#3b2a2a" stroke="#3b2a2a" stroke-width="8"/><circle cx="100" cy="48" r="26" fill="#3b2a2a" stroke="#3b2a2a" stroke-width="8"/>
+      <circle cx="130" cy="62" r="20" fill="#3b2a2a" stroke="#3b2a2a" stroke-width="8"/><rect x="64" y="62" width="72" height="38" rx="6" fill="#3b2a2a" stroke="#3b2a2a" stroke-width="8"/>
+      <circle cx="70" cy="62" r="20" fill="#ffffff"/><circle cx="100" cy="48" r="26" fill="#ffffff"/>
+      <circle cx="130" cy="62" r="20" fill="#ffffff"/><rect x="64" y="62" width="72" height="38" rx="6" fill="#ffffff"/>
+      <path d="M56,60 Q60,48 70,44" fill="none" stroke="#e6e0ee" stroke-width="5" stroke-linecap="round"/>
+      <path d="M82,76 V94 M100,74 V94 M118,76 V94" fill="none" stroke="#e6e0ee" stroke-width="4" stroke-linecap="round"/></g>
+      <rect x="34" y="98" width="132" height="16" rx="8" fill="#ff7d5c" stroke="#3b2a2a" stroke-width="4"/>
+      <path d="M46,104 H70" stroke="#ff9a7c" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="62" cy="164" rx="9" ry="5.5" fill="#ffc3b0" opacity="0.9"/>
+      <ellipse cx="138" cy="164" rx="9" ry="5.5" fill="#ffc3b0" opacity="0.9"/>
+      <g class="mascot-eyes"><path d="M68,142 Q80,126 92,142 M108,142 Q120,126 132,142" fill="none" stroke="#3b2a2a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g class="mascot-mouth"><path d="M84,160 Q100,186 116,160 Z" fill="#5a1626" stroke="#3b2a2a" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M92,172 Q100,166 108,172 Q100,180 92,172 Z" fill="#ff7a8a"/></g>
+    </g>
+    <g class="mascot-steam"><path d="M40,92 q-8,-9 0,-18 q8,-9 0,-18" fill="none" stroke="#3b2a2a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M160,92 q8,-9 0,-18 q-8,-9 0,-18" fill="none" stroke="#3b2a2a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><polygon class="mascot-spark" points="24.0,29.0 27.3,36.7 35.0,40.0 27.3,43.3 24.0,51.0 20.7,43.3 13.0,40.0 20.7,36.7" fill="#ffd23f" stroke="#3b2a2a" stroke-width="2.5" stroke-linejoin="round"/><polygon class="mascot-spark" points="178.0,21.0 180.7,27.3 187.0,30.0 180.7,32.7 178.0,39.0 175.3,32.7 169.0,30.0 175.3,27.3" fill="#ffd23f" stroke="#3b2a2a" stroke-width="2.5" stroke-linejoin="round"/><polygon class="mascot-spark" points="186.0,86.0 187.8,90.2 192.0,92.0 187.8,93.8 186.0,98.0 184.2,93.8 180.0,92.0 184.2,90.2" fill="#ffd23f" stroke="#3b2a2a" stroke-width="2.5" stroke-linejoin="round"/></svg>
