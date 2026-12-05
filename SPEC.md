@@ -1,64 +1,43 @@
-# Menú Mellis — spec (v1)
+# School Menu: spec (v1)
 
-What the twins eat at CIDE today, on the phone, in one glance. Built from the school's monthly menu PDF
-(https://www.cide.es/espai-migdia-menjadors/), refreshed by Claude on Guille's Mac — no API key anywhere.
+What's for lunch at the CIDE school canteen today, on the phone, in one glance, with a dinner idea. Built from the school's
+monthly menu PDF (https://www.cide.es/espai-migdia-menjadors/), refreshed by Claude on Guille's Mac: no API key anywhere.
+Called **Menú Mellis** until 0.7.3 (refined with Guille on 2026-10-22); renamed **School Menu** with its own mascot in 1.0.0 (2026-12-05).
 
-Refined with Guille on 2026-10-22.
+## Goal
+1. **Today's lunch at a glance** on a small phone, readable without scrolling, in Catalan, Spanish or English.
+2. **Always current with no work in between:** the watcher notices the new PDF, `/update-menu` turns it into data.
+3. A friendly face: Gus says something about the day, and the app follows the RV Labs conventions (install, offline, updates, What's new).
 
 ## Decisions
 
 | Topic | Decision |
 |---|---|
-| Audience | Our family. Public GitHub Pages site, but tuned for us. |
-| Repo | New repo `grojasv/menu-mellis` → `https://grojasv.github.io/menu-mellis/` |
-| Main view | **Today** card first; swipe / arrows for next & previous school day. Weekend opens on Monday. |
+| Audience | Families at the school, starting with ours. Public GitHub Pages site. No accounts; nothing leaves the phone. |
+| Repo | `grojasv/school-menu` → `https://grojasv.github.io/school-menu/` (was `grojasv/menu-mellis`; the old address stops working, installed apps must be reinstalled from the new one). |
+| Name | "School Menu" in all three languages (Guille's words, 2026-12-05): a brand, not translated. |
+| Main view | **Today** card first; swipe / arrows / keys for the next and previous day. Weekend opens on Monday. One screen; What's new and the changelog from the footer. |
 | Variants | **Only the general menu** (since 0.6.0, Nov 2026: the PDF went from 15 to 22 menus; Guille chose to keep it simple). No picker. |
-| Languages | CA / ES / EN with flag buttons (as in Laboratorio Mellis), remembered. |
-| Extras v1 | Dinner suggestion · afternoon snack (berenar) · add to home screen (PWA, offline). |
-| Not in v1 | Allergen icons (numbers kept in the data for later). |
-| Style | "Laboratori" (0.4.0, picked from `designs/`): the Mellis twins' candy lab, big type, one food emoji and one colour per course, light/dark mode. |
-| Stale data | Banner "Menu for November not loaded yet" + button to the official PDF. |
-| Updates | GitHub Action watches daily (free, no key) → opens an issue → Guille runs `/update-menu` in Claude Code. |
+| Languages | CA / ES / EN buttons, remembered. **CA is the default and the source** (the school is Catalan-speaking); the phone's language when it is one of the three. |
+| Mascot | **Gus**, a little tomato-red cooking pot in a chef's hat (1.0.0, replaces the Mellis twins borrowed from Laboratorio Mellis). Poses: idle, cheer (weekend, a tap), holiday (sunglasses: holiday or no classes), think (menu not loaded yet, load error). He speaks in a bubble from `data/lines.json`; no sound or voice. |
+| Style | Gus's kitchen: cream, tomato red and teal; big type, chunky outlined cards, **one food emoji and one colour per course**, a starry card for dinner, confetti on holidays. Light and dark. System rounded fonts. |
+| Extras | Dinner suggestion · share the day (share sheet, else copy) · install (PWA, offline). |
+| Not yet | Allergen icons (numbers kept in the data). Berenars (afternoon snack). |
+| Stale data | Past the last loaded day: "This menu isn't loaded yet" for the missing month + a button to the official page. |
+| Updates | GitHub Action watches at the turn of each month (free, no key) → opens an issue → Guille runs `/update-menu` in Claude Code. |
+| Tooling | Node and Google Chrome only (RV Labs convention): `npm test`, `npm start`; the PDF split with pdf-lib and pdfjs-dist. |
+
+## Screens
+- **Today** (no hash or `#/`): top bar (Gus's head, School Menu, CA ES EN); sticky day bar (‹ label + date ›); Gus and his bubble; the lunch card
+  (or the holiday / no-classes card, or the "not loaded yet" card); the dinner card; source line (menu name · official PDF); share; a news card when
+  there is unseen news; footer (install, `School Menu vX · What's new · RV Labs`).
+- **What's new** (`#/news`) and the **changelog** (`#/changelog`), from the footer.
+- **Intro:** Gus drops in, the name pops in, about 2 s, once per app open, only on Today.
 
 ## How the update works
-
-```
- every morning                            when the PDF changed (≈1–2×/month)
-┌──────────────────────┐   issue + push   ┌────────────────────────────────────┐
-│ GitHub Action        │ ───────────────▶ │ Guille: `claude` in repo           │
-│ watch-menu.yml       │  to the phone    │ → /update-menu                     │
-│ curl page → find PDF │                  │ download · split pages · Claude    │
-│ link not in data?    │                  │ reads · JSON · validate · commit   │
-└──────────────────────┘                  └────────────────────────────────────┘
-```
-
-### 1. Watcher — `.github/workflows/watch-menu.yml`
-- Cron daily ~07:00 Madrid + manual `workflow_dispatch`.
-- `curl` the menjador page, take the `<a href>` whose filename matches `menu` and is **not** `Berenars`/`Resolucio`.
-  Filename and upload folder change every month (`/2026/09/Menu-octubre-modificat.pdf`), so never build the URL.
-- Compare the link with `source.url` of every `data/*.json`. Known → exit quietly (0.3.1: no download, cide.es
-  blocks GitHub runners after one request; `/update-menu` checks `sha256` on the Mac).
-- Different → open an issue "New CIDE menu PDF: <filename>" with the link, **only if no such issue is already open**
-  (otherwise update its body). `/update-menu` closes it.
-- Why daily and not day 1–2: the October PDF was replaced on 19 Oct ("modificat"); new months may also arrive late
-  or early.
-- ⚠️ Verify on first run that cide.es doesn't block GitHub runner IPs (curl only tested from the Mac).
-
-### 2. `/update-menu` — project command `.claude/commands/update-menu.md`
-Run by Claude Code on the Mac, using Guille's normal Claude subscription. Steps:
-1. Fetch the page, resolve the PDF link (same rule as the watcher), download to a temp folder.
-2. Split into single-page PDFs (`pypdf`, via `uv run --with pypdf` so nothing is installed globally) — the
-   Read tool needs ≤10 pages per file and the Mac has no `pdftoppm`. Proven: a single page reads as a clean image
-   with the day grid intact.
-3. Claude finds the general menu's CA and ES pages by title (not position) and ignores the rest. Missing → **stop
-   and report**, don't guess.
-4. Write `data/YYYY-MM.json` (schema below). CA is the source; ES comes from page 2 for the general menu and is
-   translated for the other variants; EN is always translated. Keep dish names local where natural
-   ("Tumbet", "Sopes mallorquines", "Trempó").
-5. Validate (`scripts/validate.mjs`, Node, no deps): every weekday of the month present for every variant,
-   status in the allowed set, 3 languages on every string, allergens are integers 1–14.
-6. Show Guille a short diff summary (days/dishes changed vs the previous version), then commit
-   (noreply email) + push, close the watcher issue.
+See `docs/DEVELOPMENT.md` ("The monthly update" and "Reading the PDF") for the watcher, `/update-menu` and the page reading.
+History: the watcher ran daily at first (0.3.0), only at the month's edges since 0.7.1, and compares the PDF **link** only since 0.3.1
+(cide.es blocks GitHub runners after one request). The PDF split moved from Python (uv + pypdf) to Node in 1.0.0.
 
 ### Canonical variants (until 0.5.0; only `general` is published since 0.6.0)
 | id | PDF title |
@@ -118,37 +97,35 @@ The list lives in `data/variants.json` (with names in CA/ES/EN).
 - `status` other than `school` → card shows "No school 🎉" / "No classes" instead of dishes; the triturat page
   still lists a dish on 19 Oct — keep it in `raw`, status wins.
 
-### Berenars — `data/berenars-2026-27.json` (static, once per school year)
+### Berenars — planned, not built: `data/berenars-2026-27.json` (static, once per school year)
 Fixed weekly rotation for Infantil + 1st cycle Primary: Mon apple · Tue tomato & cheese sandwich · Wed pear ·
 Thu banana · Fri tomato, olive & cheese sandwich (allergen notes kept). CA PDF is the source (ES differs slightly).
 Re-check when "Berenars-2027-28.pdf" appears.
 
-## Front end
-- Plain HTML/CSS/JS, **no build step**, relative paths only (served under `/menu-mellis/`).
-- Screens: **variant picker** (first visit, re-open from ⚙️) → **Today card**: date, 4 dishes with emoji,
-  🍪 berenar, 🌙 dinner suggestion. Swipe/arrow to the next school day, crossing month files.
-- Small-phones rule from Mellis: the whole Today card readable at **320×568** and 390×844 with no need to scroll
-  to find navigation; arrows always on screen.
-- PWA: `manifest.webmanifest` + service worker. **Network-first for `data/*.json`** (cache fallback offline),
-  cache-first for app shell — so a fresh push is never hidden behind the cache.
-- Stale banner: if today's month isn't in `index.json` → banner + link to the official PDF.
+## On the phone (`localStorage`, prefix `school-menu.`)
+| Key | What |
+|---|---|
+| `lang` | `"ca"`, `"es"` or `"en"` (moved once from Menú Mellis's `menu-mellis.lang`) |
+| `newsSeen` | the newest news id the family has seen |
+| `lastVersion` | the version that ran last time (to say "updated") |
 
-## Repo conventions (carried from Laboratorio Mellis)
-- `CLAUDE.md`: schema, canonical variant table, `/update-menu` rules, small-phones rule.
-- `CHANGELOG.md` with SemVer, updated in the same commit as each change (data refreshes logged as patch entries).
-- Commits with `4202945+grojasv@users.noreply.github.com`, never the work address.
+`sessionStorage` `school-menu.intro`: the intro played in this app open. Service worker cache: `school-menu-<version>`.
+
+### `data/lines.json`: Gus's line pools, keyed by moment
+`today`, `ahead`, `past`, `weekend`, `holiday`, `noClasses`, `missing`, `oops`, `poke`: `{ "ca": […], "es": […], "en": […] }`, the same number per
+language; 12 words at most, no emoji, symbols or digits. `menu.js` `mood()` picks the pool and the pose.
+
+### `data/news.json`: What's new, newest first
+`[{ "id": 5, "version": "1.0.0", "date": "2026-12-05", "emoji": "🍲", "text": { "ca": "…", "es": "…", "en": "…" } }]`
 
 ## Build order
 1. ✅ Repo + Pages + static shell with hand-made `2026-10.json` for `general` (0.1.0).
-2. ✅ `/update-menu` command + validator → full October file, all 15 variants (0.2.0). Source format: general in
-   full + each variant as differences from a base (`data/src/`), expanded by `scripts/build-month.mjs`.
-3. ✅ Watcher Action + issue flow (0.3.0): daily at 05:00 UTC, `scripts/watch-menu.mjs`; one open issue at a time,
-   updated if the PDF is replaced again; leftover issues closed once the PDF is processed. Since 0.3.1 it compares
-   the PDF **link** only: cide.es blocks GitHub runners after their first request, so the PDF itself can't be
-   downloaded there. A PDF replaced under the same filename isn't detected (so far changes came as new files).
-4. PWA ✅ (0.5.0: install button, manifest, icons, network-first service worker) + stale banner + berenars. Service worker network-first for all of `data/*.json`
-   (incl. `variants.json`); load only the current month and its neighbours instead of every month in `index.json`.
+2. ✅ `/update-menu` command + validator → full October file, all 15 variants (0.2.0).
+3. ✅ Watcher Action + issue flow (0.3.0, link-only since 0.3.1).
+4. ✅ New look and animations (0.4.0), PWA (0.5.0), share (0.7.0).
 5. ✅ First real run on the November PDF (0.6.0): diet menus dropped, general menu only.
+6. ✅ School Menu on the RV Labs skeleton with Gus (1.0.0).
 
 ## Open questions
 - Should the Today card also show tomorrow's first dish as a teaser at night (after ~18:00)?
+- Berenars (the afternoon snack rotation) are described above but not built.

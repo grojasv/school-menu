@@ -1,0 +1,92 @@
+# Development
+
+The app is plain HTML, CSS and JavaScript, with no build step and no dependencies. The tooling needs Node 22+ and Google Chrome.
+The project rules are in [CLAUDE.md](../CLAUDE.md), the plan and decisions in [SPEC.md](../SPEC.md). The shared RV Labs rules live in the
+skeleton: [grojasv/rvlabs-skeleton](https://github.com/grojasv/rvlabs-skeleton) (`docs/CONVENTIONS.md`).
+
+## Structure
+- `index.html`, `style.css`: the shell and Gus's kitchen look (tokens on `:root`, light and dark). The `<head>` script decides the intro.
+- `app.js`: the core as `window.App` (storage, languages, data, the mascot's lines, a tiny router, footer, install, updates), What's new and the changelog page.
+- `today.js`: the one screen: the day bar, Gus and his bubble, the lunch and dinner cards, share, keys and swipe.
+- `menu.js`: the pure rules (which day opens, the weekend, month edges, Gus's mood, the share text). UMD, tested in Node.
+- `fx.js`: effects only (the intro, the day animations, confetti, eyes that follow a tap). Nothing here changes data.
+- `mascot.js`: Gus as SVG, UMD, global `Mascot`.
+- `data/lines.json`: Gus's lines. `data/news.json`: What's new. `data/variants.json`, `data/index.json`, `data/YYYY-MM.json`, `data/src/`: the menu (below).
+- `sw.js`, `manifest.webmanifest`, `icons/`: the installable app.
+- `scripts/`: the data pipeline, the checks and the image tools. `.github/workflows/watch-menu.yml`: the watcher. `.claude/commands/update-menu.md`: `/update-menu`.
+
+## Run locally
+```bash
+npm install   # once: playwright-core (tests, images), pdf-lib and pdfjs-dist (the PDF split)
+npm start     # http://localhost:8765/  (python3 -m http.server 8765 works too)
+```
+Add `?intro` to the URL to see the intro again, `?menu=<id>` to show another variant if the data has one.
+
+## Tests
+```bash
+npm test                         # all of the below, must pass before every commit
+node scripts/validate.mjs        # the menu data, strings in CA/ES/EN, Gus's lines, news, one version, the service worker list, index.html tags
+node scripts/test.mjs            # menu.js, the month build (data/src rebuilds into data/ exactly) and the mascot
+node scripts/test-browser.mjs    # real Chrome with a fixed clock: intro, languages, days, weekend, holiday, not loaded yet,
+                                 # share, footer, What's new, updates, offline, sizes 320×568 and 390×844 in light and dark
+```
+
+## Images
+```bash
+npm run icons    # icons/ and docs/mascot.svg from mascot.js (--svg-only skips the PNGs)
+npm run og       # icons/og.png, the link preview, from <title> and og:description
+npm run shots    # docs/phones.png: intro, a school day and a holiday at 390×844, framed (scripts/frame.mjs)
+```
+Never edit the PNGs by hand; look at them after.
+
+## The menu data
+- **Only the general menu is published** (Guille's decision, November 2026). The PDF's other pages (Petit CIDE, diets, allergies…) are ignored; October's diet data is in git history (≤ 0.5.0).
+- `data/variants.json`: just `general` (PDF titles CA/ES, name in CA/ES/EN). The variant machinery in `build-month.mjs` and the app stays but is unused; `?menu=<anything>` shows the general menu.
+- `data/src/YYYY-MM.json`: **the source of truth, written by Claude from the PDF**: the general menu in full (format at the top of `scripts/build-month.mjs`). Review data changes here.
+- `data/YYYY-MM.json`: generated (minified), what the app loads. Never edit by hand.
+  - `source`: `{ url, sha256, processedAt }` of the PDF it came from (the watcher compares `url`; `/update-menu` compares `sha256`).
+  - `variants.<id>.days["YYYY-MM-DD"]`: `{ status, courses, dinner }`
+    - `status`: `school` | `holiday` (FESTA/FESTIU) | `no-classes` (CLASSES SUSPESES). Non-school days have `courses: []`.
+    - `courses[]`: `{ role: first|second|side|dessert, emoji, text: {ca,es,en}, allergens: [1–14] }`. Two dishes in one cell become one course "A o B" with both dishes' allergens.
+    - `dinner`: `{ items: [{ emoji, text, allergens }], fromGeneral: false }` or `null`.
+- `data/index.json` → `{ "months": ["2026-10", …] }`, sorted, maintained by the build. The app loads every month listed; the service worker caches them on install.
+- **CA is the source.** ES comes from the ES page when it matches CA; when the two pages disagree, follow CA and translate. EN is always translated. Keep local dish names (arròs brut, tumbet, trempó, sopes mallorquines, raoles) and explain them briefly in EN. Fix obvious typos (`910` → `9,10`, "hamburguesa se soja" → "de soja").
+- Allergen numbers are kept but not shown yet.
+- Emoji = the head noun of the dish, picked by keyword in `build-month.mjs` (🥗 salad, 🥣 soup/cream, 🫘 legumes, 🍝 pasta, 🍚 rice, 🐟 fish, 🍗 poultry, 🍳 egg/omelette, 🥔 potato, 🍎 fruit, 🥛 yogurt, 🍞 bread). Add a keyword or an `emoji` field when the build warns.
+
+## The monthly update
+```
+ first and last 3 days of each month        when the PDF changed (≈1–2×/month)
+┌──────────────────────┐   issue + push   ┌────────────────────────────────────┐
+│ GitHub Action        │ ───────────────▶ │ Guille: `claude` in the repo       │
+│ watch-menu.yml       │  to the phone    │ → /update-menu                     │
+│ load page → PDF link │                  │ download · split · Claude reads ·  │
+│ link not in data?    │                  │ build · npm test · release · push  │
+└──────────────────────┘                  └────────────────────────────────────┘
+```
+1. **Watcher** (`.github/workflows/watch-menu.yml`, `scripts/watch-menu.mjs`): on days 1–3 and the last 3 days of each month at 05:00 UTC, and by hand.
+   It loads only the menjador page (https://www.cide.es/espai-migdia-menjadors/) and takes the menu PDF link (`fetch-menu.mjs`: a filename with "menu",
+   not "berenar" or "resolució"; with two menus listed, the one named after next month, else this month). It never downloads the PDF: cide.es blocks
+   GitHub's servers after their first request. A link no `data/*.json` has → it opens one `menu-pdf` issue assigned to @grojasv (or updates the open
+   one); a known link → it closes leftover issues. A PDF replaced under the same filename is not detected.
+   Try it locally without touching GitHub: `npm run watch` (`--dry-run`), or `node scripts/watch-menu.mjs --dry-run --pretend-new`.
+2. **`/update-menu`** (`.claude/commands/update-menu.md`) on the Mac: fetch the PDF (`scripts/fetch-menu.mjs --out <dir>`, says if this sha256 was
+   already processed) → split it (`scripts/split-pdf.mjs`) → Claude reads the general CA and ES pages → writes `data/src/YYYY-MM.json` →
+   `scripts/build-month.mjs` → `npm test` → a patch release (CHANGELOG, `VERSION`, `CACHE`) → commit, push, close the issue.
+
+## Reading the PDF
+The Read tool reads at most 10 pages per PDF, and this Mac has no `pdftoppm`, so the PDF is split into single pages first:
+```bash
+node scripts/split-pdf.mjs <menu.pdf> <out-dir>    # p01.pdf, p02.pdf, … and one line per page: file, title, month line
+```
+Titles come from the text layer (pdfjs-dist) and are reliable for finding the general menu's pages (`MENÚ AMB PROPOSTES DE SOPARS` and
+`MENÚ CON PROPUESTAS DE CENAS`, by title, not position). The day grid must be read from the page image (one page per Read call): the text
+layer mixes the five weekday columns together. Mind the first week (a month can start mid-week) and cells with two dishes.
+
+## Releases
+In the same commit: the change, a new `## [x.y.z] - YYYY-MM-DD` section on top of `CHANGELOG.md`, `VERSION` in `app.js`, `CACHE` in `sw.js`
+(`school-menu-x.y.z`), a line in `data/news.json` when families would notice, new files in `SHELL`. A monthly data refresh is a patch, with no
+news line. `npm test` checks that the versions match.
+
+Users get a release without reinstalling: the app checks for a new service worker whenever it comes back to the screen and reloads once when
+it takes over. The address changed with 1.0.0 (from `/menu-mellis/` to `/school-menu/`): an app installed from the old address does not move.
