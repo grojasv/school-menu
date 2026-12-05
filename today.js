@@ -25,7 +25,11 @@
     pdf: { ca: 'PDF oficial', es: 'PDF oficial', en: 'Official PDF' },
     share: { ca: 'Comparteix el menú', es: 'Comparte el menú', en: 'Share the menu' },
     shareDinner: { ca: 'Per sopar', es: 'Para cenar', en: 'For dinner' },
-    copied: { ca: 'Menú copiat! Enganxa’l on vulguis.', es: '¡Menú copiado! Pégalo donde quieras.', en: 'Menu copied! Paste it anywhere.' },
+    cardTitle: { ca: 'El menú del menjador', es: 'El menú del comedor', en: 'The school lunch menu' },
+    card_today: { ca: 'Avui al menjador', es: 'Hoy en el comedor', en: 'Today’s school lunch' },
+    card_tomorrow: { ca: 'Demà al menjador', es: 'Mañana en el comedor', en: 'Tomorrow’s school lunch' },
+    card_yesterday: { ca: 'Ahir al menjador', es: 'Ayer en el comedor', en: 'Yesterday’s school lunch' },
+    cardLink: { ca: 'Cada dia a School Menu: {url}', es: 'Cada día en School Menu: {url}', en: 'Every day on School Menu: {url}' },
     prevDay: { ca: 'Dia anterior', es: 'Día anterior', en: 'Previous day' },
     nextDay: { ca: 'Dia següent', es: 'Día siguiente', en: 'Next day' },
     days: { ca: 'Dies', es: 'Días', en: 'Days' },
@@ -154,7 +158,7 @@
   }
   function stopReading() {
     reading = 0;
-    Kit.speech.stop();
+    App.hush();
     voiceButtons();
   }
   function menuText() {
@@ -169,6 +173,7 @@
     const me = reading = ++turn;
     const done = () => { if (reading === me) { reading = 0; voiceButtons(); } };
     voiceButtons();
+    App.sound('notice'); // a soft ding: the reading starts (Gus's line waits for it)
     const said = App.spoken + 1;
     App.speak(lineNow || $('bubble').textContent, { onEnd: () => {
       if (reading !== me) return;
@@ -195,23 +200,38 @@
   acts.mascot = (el) => {
     App.fx.wiggle(el);
     if (reading) { reading = 0; voiceButtons(); } // his poke line cuts the reading
+    App.hush();
+    App.sound('jingle'); // Gus's kitchen bell; his poke line waits for it (App.speak)
     App.say('poke', null, { pose: 'cheer', speak: true });
     clearTimeout(poseBack);
     poseBack = setTimeout(() => { if ($('heroMascot') && moodNow) $('heroMascot').innerHTML = App.mascot(moodNow.pose); }, 2400);
   };
+  // The share card (kit/share.js): the day's menu as an image, with Gus (in today's costume) on top: the date, the lunch
+  // dishes, the dinner idea, and School Menu's name and address at the bottom. The tap opens a preview ("this is what you
+  // send") with Share (where the phone has a share sheet) and Save image; the text that goes with it is the menu as the
+  // app always shared it, with the link. Nothing is uploaded.
   acts.share = async () => {
     const entry = days[pos];
-    if (!entry) return;
-    const text = Menu.shareText(entry.day, {
+    if (failed || !entry) return;
+    const { day, key } = entry;
+    const dish = (c) => `${c.emoji} ${t(c.text)}`;
+    const lines = day.status === 'school' ? day.courses.map(dish) : [t(day.status === 'holiday' ? 'holiday' : 'noClasses')];
+    if (day.dinner) lines.push(`🌙 ${t('shareDinner')}: ${day.dinner.items.map((c, i) => { const d = t(c.text); return i ? d.charAt(0).toLocaleLowerCase(App.lang) + d.slice(1) : d; }).join(', ')}`);
+    const r = Menu.rel(today, key);
+    const url = (await Kit.app()).url || location.origin + location.pathname;
+    const text = Menu.shareText(day, {
       head: `🍽️ ${App.NAME} · ${$('date').textContent}`, t,
       labels: { holiday: t('holiday'), noClasses: t('noClasses'), dinner: t('shareDinner') },
     });
-    const url = location.origin + location.pathname;
-    if (navigator.share) {
-      try { await navigator.share({ title: App.NAME, text, url }); } catch { /* closed the share sheet */ }
-      return;
-    }
-    try { await navigator.clipboard.writeText(`${text}\n\n${url}`); App.toast(t('copied'), { pose: 'cheer' }); } catch { /* no clipboard */ }
+    Kit.share.open({
+      title: t(r ? `card_${r}` : 'cardTitle'),
+      value: App.dateFmt(key, { day: 'numeric', month: 'short' }),
+      label: App.dateFmt(key, { weekday: 'long' }),
+      lines,
+      pose: day.status === 'holiday' ? 'holiday' : 'cheer',
+      text: `${text}\n\n${t('cardLink', { url })}`,
+      file: `school-menu-${key}.png`,
+    });
   };
   document.addEventListener('intro-end', () => App.fx.dayIn($('day'), 'up'));
 

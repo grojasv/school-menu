@@ -1,5 +1,16 @@
 [
   {
+    "id": 8,
+    "version": "1.3.0",
+    "date": "2026-12-05",
+    "emoji": "🔔",
+    "text": {
+      "ca": "En Gus té la seva campaneta de cuina: toca’l i l’escoltaràs. I el botó «Comparteix el menú» ara fa una imatge del menú del dia, amb en Gus, per enviar-la al grup de pares.",
+      "es": "Gus tiene su campanita de cocina: tócalo y la oirás. Y el botón «Comparte el menú» ahora hace una imagen del menú del día, con Gus, para enviarla al grupo de padres.",
+      "en": "Gus has his own kitchen bell: tap him to hear it. And “Share the menu” now makes a picture of the day’s menu, with Gus, to send to the parents’ chat."
+    }
+  },
+  {
     "id": 7,
     "version": "1.2.0",
     "date": "2026-12-05",

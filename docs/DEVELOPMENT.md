@@ -120,7 +120,13 @@ layer mixes the five weekday columns together. Mind the first week (a month can 
 ## Releases
 In the same commit: the change, a new `## [x.y.z] - YYYY-MM-DD` section on top of `CHANGELOG.md`, `VERSION` in `app.js`, `CACHE` in `sw.js`
 (`school-menu-x.y.z`), a line in `data/news.json` when families would notice, new files in `SHELL`. A monthly data refresh is a patch, with no
-news line. `npm test` checks that the versions match.
+news line. `npm test` checks that the versions match. `node kit/tools/release.mjs --patch|--minor --note "…"` bumps the three in one go.
+
+**Kit updates by themselves** (kit 1.3): `.github/workflows/kit-update.yml`, the skeleton's file unchanged, runs every day at 04:23 UTC. When
+the skeleton has a newer kit of the same major version, it syncs it, releases a patch with the release tool ("Kit x.y.z"), runs `npm test` and
+only then pushes to main as github-actions[bot]. It never touches `data/`, and the menu watcher (`watch-menu.yml`) only opens issues, so the
+two never push over each other; the other pushers to main are `speech.yml` and `/update-menu` on the Mac. A push refused because main moved
+is simply tried again the next day. Before a monthly release, `git pull --rebase` (the bot may have released a patch).
 
 Users get a release without reinstalling: the app checks for a new service worker whenever it comes back to the screen and reloads once when
 it takes over. The address changed with 1.0.0 (from `/menu-mellis/` to `/school-menu/`): an app installed from the old address does not move.

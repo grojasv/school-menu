@@ -3,7 +3,8 @@
 // The clock is fixed per test (page.clock), so "today" is a known day of the real data in data/.
 // Covers: the intro (plays, never flashes the menu, a tap skips it, no replay, ?intro, reduced motion, not on a deep
 // link), the language switch and its migration from Menú Mellis's key, day navigation (arrows, keys, swipe, across
-// months), the weekend, a holiday, the "not loaded yet" card, a load error, share (sheet and copy fallback), install
+// months), the weekend, a holiday, the "not loaded yet" card, a load error, the share card (kit/share.js: the image, the longest menu, Save without a share sheet, Share with one, the sheet
+// at every size), Gus's sounds (kit/sound.js: his jingle on a tap, the ding before reading, silent when muted or before a tap), install
 // help, the footer, What's new, the update flow and offline with a real service worker, and that nothing is cut off
 // at the smallest supported screen and above (360×640, 390×844, 412×915, and 640×360, 844×390 in landscape), light and dark,
 // with the arrows always on screen and, in portrait, today's lunch without scrolling; text at 130 % on 360×640 and at 160 %
@@ -329,25 +330,190 @@ await test('load error: the menu does not load, Gus says so, the official PDF in
   } finally { broken = false; }
 });
 
-// ---------- share ----------
-await test('share: the phone\'s share sheet gets the day, with the link', { locale: 'en-GB', init: () => { navigator.share = async (d) => { window.__shared = d; }; } }, async (page) => {
-  await open(page);
-  await page.locator('#shareBtn').click();
-  const d = await page.waitForFunction(() => window.__shared).then((h) => h.jsonValue());
-  assert.equal(d.title, 'School Menu');
-  assert.equal(d.url, URL_);
-  assert.match(d.text, /^🍽️ School Menu · Wednesday 2 December\n🫘 Lentil and vegetable stew\n/);
-  assert.match(d.text, /\n\n🌙 For dinner:\n🥣 Minestrone soup/);
+// ---------- share: the day's menu as a card (kit/share.js) ----------
+// What the card looks like, read back from its PNG: size, colours, Gus drawn, and every line inside the card.
+const readCard = (page) => page.evaluate(async () => {
+  const c = window.__card;
+  const head = new Uint8Array(await c.blob.slice(0, 8).arrayBuffer());
+  const bmp = await createImageBitmap(c.blob);
+  const cv = Object.assign(document.createElement('canvas'), { width: bmp.width, height: bmp.height });
+  const g = cv.getContext('2d'); g.drawImage(bmp, 0, 0);
+  const px = (x, y) => Array.from(g.getImageData(x, y, 1, 1).data.slice(0, 3)).join();
+  const colours = new Set();
+  for (let y = 5; y < bmp.height; y += 37) for (let x = 5; x < bmp.width; x += 37) colours.add(px(x, y));
+  let inked = 0, total = 0;
+  const m = c.layout.mascot;
+  if (m) { const bg = px(3, Math.round(m.y + m.h / 2)); for (let y = m.y; y < m.y + m.h; y += 9) for (let x = m.x; x < m.x + m.w; x += 9) { total++; if (px(x, y) !== bg) inked++; } }
+  const gm = c.canvas.getContext('2d'), out = [];
+  for (const b of c.layout.blocks) for (const l of b.lines) {
+    gm.font = `${b.weight} ${b.size.toFixed(1)}px ${getComputedStyle(document.body).fontFamily}`;
+    const w = gm.measureText(l.text).width;
+    if (w > c.layout.inner + 1 || l.y + b.size / 2 > c.layout.band.y) out.push(`${b.kind} «${l.text}» ${Math.round(w)} > ${c.layout.inner}`);
+  }
+  return { png: Array.from(head).join() === '137,80,78,71,13,10,26,10', w: bmp.width, h: bmp.height, colours: colours.size, mascot: m ? inked / total : 0,
+    cut: out, fits: c.layout.fits, k: c.layout.k, text: c.text, name: c.name, words: c.layout.blocks.flatMap((b) => b.lines.map((l) => l.text)).join(' ') };
 });
-await test('share: without a share sheet the day is copied, and a toast says so', { init: () => { delete Navigator.prototype.share; delete navigator.share; } }, async (page, ctx) => {
-  await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: URL_.replace(/\/$/, '') });
+// Keeps the card the sheet made (Kit.share.open → { card }) for readCard.
+const keepCard = () => { const wait = setInterval(() => { if (window.Kit?.share?.open) { clearInterval(wait); const open = Kit.share.open; Kit.share.open = async (x) => { const r = await open(x); window.__card = r.card; return r; }; } }, 5); };
+const openCard = async (page) => {
+  await page.locator('#shareBtn').click();
+  await page.locator('.kit-sh-img').waitFor();
+  await page.waitForFunction(() => window.__card);
+};
+await test('share: the button opens the day\'s menu as a card: the date, the lunch, the dinner idea, Gus, the address', { locale: 'en-GB', init: keepCard }, async (page) => {
+  await open(page);
+  await page.locator('.langs [data-lang=en]').click();
+  assert.equal(await page.locator('#shareBtn, .share-btn').count(), 1, 'one share button');
+  await openCard(page);
+  assert.equal(await text(page, '.kit-sh-hint'), 'This is what you send:');
+  const r = await readCard(page);
+  assert.ok(r.png, 'a PNG');
+  assert.deepEqual([r.w, r.h], [1080, 1350], 'portrait, the best in a chat');
+  assert.ok(r.colours >= 6, `not blank (${r.colours} colours)`);
+  assert.ok(r.mascot > 0.15, `Gus is drawn (${Math.round(r.mascot * 100)} % of his box)`);
+  assert.deepEqual(r.cut, [], 'nothing cut');
+  assert.match(r.words, /^Today’s school lunch 2 Dec Wednesday /);
+  for (const w of ['Lentil and vegetable stew', 'For dinner: Minestrone soup']) assert.ok(r.words.replace(/\s+/g, ' ').includes(w), `the card says «${w}»`);
+  assert.equal(r.name, 'school-menu-2026-12-02.png');
+  assert.match(r.text, /^🍽️ School Menu · Wednesday 2 December\n🫘 Lentil and vegetable stew\n/, 'the text is the menu, as before');
+  assert.match(r.text, /\n\n🌙 For dinner:\n🥣 Minestrone soup/);
+  assert.ok(r.text.endsWith('\n\nEvery day on School Menu: https://grojasv.github.io/school-menu/'), 'with the app\'s address');
+});
+for (const dark of [false, true]) await test('share: the longest menu (21 October in Catalan) fits on the card, every word, Gus in his costume', { dark, date: '2026-10-21T10:00:00+02:00', init: keepCard }, async (page) => {
+  await open(page, `${URL_}?season=christmas`);
+  await openCard(page);
+  const r = await readCard(page);
+  assert.ok(r.fits, 'it fits');
+  assert.deepEqual(r.cut, []);
+  assert.ok(r.k > 0.5, `the type stays readable (×${r.k})`);
+  assert.ok(r.mascot > 0.1, 'Gus is still there');
+  const want = await page.evaluate(() => [...document.querySelectorAll('.lunch .dishes .name')].map((e) => e.textContent));
+  const words = r.words.replace(/\s+/g, '');
+  for (const w of want) assert.ok(words.includes(w.replace(/\s+/g, '')), `«${w}» is on the card`);
+});
+await test('share: a holiday card says so, with Gus on his day off', { date: DAY.holiday, locale: 'en-GB', init: keepCard }, async (page) => {
+  await open(page);
+  await openCard(page);
+  const r = await readCard(page);
+  assert.match(r.words, /Holiday, no school/);
+  assert.deepEqual(r.cut, []);
+});
+await test('share: no share button when there is no menu to share', { date: DAY.stale }, async (page) => {
+  await open(page);
+  assert.ok(await page.locator('#shareBtn').isHidden(), 'not loaded yet: nothing to share');
+});
+await test('share: without navigator.share (GitHub\'s Linux Chrome) Save downloads the card and copies the menu', { init: () => {
+  delete Navigator.prototype.share; delete Navigator.prototype.canShare;
+  window.__copied = [];
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (s) => { window.__copied.push(s); } } });
+} }, async (page) => {
   await open(page);
   await page.locator('#shareBtn').click();
-  await page.locator('#toast').waitFor();
-  assert.match(await text(page, '#toast'), /Menú copiat!/);
-  const copied = await page.evaluate(() => navigator.clipboard.readText());
-  assert.match(copied, /^🍽️ School Menu · dimecres, 2 de desembre\n🫘 Cuinat de llenties amb verdures/);
-  assert.ok(copied.endsWith(`\n\n${URL_}`), 'with the link');
+  await page.locator('.kit-sh-img').waitFor();
+  assert.equal(await page.locator('.kit-sh-share').count(), 0, 'no Share button where the browser cannot share');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-sh-save').click()]);
+  assert.equal(dl.suggestedFilename(), 'school-menu-2026-12-02.png');
+  const buf = readFileSync(await dl.path());
+  assert.deepEqual([buf.readUInt32BE(16), buf.readUInt32BE(20)], [1080, 1350], 'the downloaded PNG');
+  await page.locator('.kit-sh-msg:not([hidden])').waitFor();
+  assert.match(await text(page, '.kit-sh-msg'), /Imatge desada i text copiat/);
+  const copied = await page.evaluate(() => window.__copied);
+  assert.equal(copied.length, 1);
+  assert.match(copied[0], /^🍽️ School Menu · dimecres, 2 de desembre\n🫘 Cuinat de llenties amb verdures/);
+  assert.ok(copied[0].endsWith('\n\nCada dia a School Menu: https://grojasv.github.io/school-menu/'), 'with the link');
+});
+await test('share: where the phone can share files, Share sends the card as a PNG with the menu as text', { locale: 'en-GB', init: () => {
+  window.__shared = [];
+  Object.defineProperty(Navigator.prototype, 'canShare', { configurable: true, value: (d) => !!(d && d.files && d.files.length) });
+  Object.defineProperty(Navigator.prototype, 'share', { configurable: true, value: async (d) => { window.__shared.push({ files: (d.files || []).map((f) => [f.name, f.type, f.size]), text: d.text, title: d.title }); } });
+} }, async (page) => {
+  await open(page);
+  await page.locator('.langs [data-lang=en]').click();
+  await page.locator('#shareBtn').click();
+  await page.locator('.kit-sh-share:not([disabled])').click();
+  await page.waitForFunction(() => window.__shared.length === 1, null, { timeout: 3000 });
+  const [s] = await page.evaluate(() => window.__shared);
+  assert.equal(s.files.length, 1);
+  assert.deepEqual(s.files[0].slice(0, 2), ['school-menu-2026-12-02.png', 'image/png']);
+  assert.ok(s.files[0][2] > 20000, 'a real image');
+  assert.match(s.text, /^🍽️ School Menu · Wednesday 2 December\n/);
+  await page.locator('dialog.kit-sheet').waitFor({ state: 'detached' });
+});
+for (const [width, height, size] of [[360, 640, 100], [360, 640, 130], [390, 844, 160], [640, 360, 100]]) for (const dark of [false, true]) {
+  await test('share sheet fits', { width, height, dark, text: size }, async (page) => {
+    await open(page);
+    await page.locator('#shareBtn').scrollIntoViewIfNeeded();
+    await fits(page, ['#shareBtn'], 'share button');
+    await page.locator('#shareBtn').click();
+    await page.locator('.kit-sh-img').waitFor();
+    await page.locator('.kit-sh-img').evaluate((img) => img.decode());
+    await fits(page, ['.kit-sheet', '.kit-sh-hint', '.kit-sh-img', '.kit-sh-save'], 'share sheet');
+  });
+}
+
+// ---------- sound: Gus's jingle and the ding (kit/sound.js) ----------
+// Counts what Web Audio is asked to make and what the phone is asked to vibrate (Linux Chrome has no vibration: a stub records it).
+const audioProbe = () => {
+  window.__osc = 0; window.__vib = []; window.__played = [];
+  const A = window.AudioContext;
+  if (A) { const make = A.prototype.createOscillator; A.prototype.createOscillator = function () { window.__osc++; return make.call(this); }; }
+  Object.defineProperty(Navigator.prototype, 'vibrate', { configurable: true, value(p) { window.__vib.push(p); return true; } });
+  const wait = setInterval(() => { // which kit sounds were asked for and actually played
+    if (!window.Kit?.sound?.play) return;
+    clearInterval(wait);
+    const play = Kit.sound.play;
+    Kit.sound.play = (n, o) => { const ms = play(n, o); if (ms > 0) window.__played.push(n); return ms; };
+  }, 5);
+};
+const probe = (page) => page.evaluate(() => ({ osc: window.__osc, vib: window.__vib.length, last: window.__vib[window.__vib.length - 1] || null, played: [...window.__played] }));
+await test('sound: nothing before the first tap; a tap on Gus rings his bell and vibrates; the day, the language and share stay silent', { setup: { mute: false } }, async (page) => {
+  await page.addInitScript(audioProbe);
+  await open(page);
+  assert.equal(await page.evaluate(() => Kit.sound.play('jingle')), 0, 'no sound before a gesture');
+  assert.deepEqual(await probe(page), { osc: 0, vib: 0, last: null, played: [] });
+  await page.locator('#heroMascot').click();
+  await page.waitForFunction(() => window.__osc > 0, null, { timeout: 2000 });
+  const after = await probe(page);
+  assert.deepEqual(after.played, ['jingle']);
+  assert.ok(after.osc >= 7, `the jingle scheduled its notes (${after.osc} oscillators)`);
+  assert.ok(Array.isArray(after.last) && after.last.length >= 3 && after.last.every((x) => x > 0), `vibrated with a pattern (${JSON.stringify(after.last)})`);
+  assert.ok(await page.evaluate(() => Kit.sound.unlocked && Kit.sound.context.state === 'running'), 'the tap started the AudioContext');
+  assert.equal(await page.evaluate(() => Kit.speech.talking), false, 'his poke line waits for the bell');
+  await page.waitForFunction(() => Kit.sound.left() === 0, null, { timeout: 4000 });
+  const before = await probe(page);
+  await page.locator('#next').click();
+  await page.locator('.langs [data-lang=en]').click();
+  await page.locator('#prev').click();
+  await page.locator('#shareBtn').click();
+  await page.locator('.kit-sh-img').waitFor();
+  await page.keyboard.press('Escape');
+  const now = await probe(page);
+  assert.deepEqual([now.osc, now.vib, now.played], [before.osc, before.vib, before.played], 'changing the day, the language and share make no sound');
+});
+await test('sound: "read it to me" starts with a soft ding, then Gus talks; muted, nothing sounds or vibrates', { setup: { mute: false } }, async (page) => {
+  await page.addInitScript(audioProbe);
+  await open(page);
+  await page.locator('#readBtn').click();
+  await page.waitForFunction(() => window.__played.length === 1, null, { timeout: 2000 });
+  assert.deepEqual((await probe(page)).played, ['notice']);
+  await page.locator('#readBtn').click(); // stop
+  await page.locator('#muteBtn').click(); // muted now
+  const m = await probe(page);
+  await page.locator('#heroMascot').click();
+  assert.equal(await page.evaluate(() => Kit.sound.play('jingle', { again: true })), 0);
+  assert.deepEqual(await probe(page), m, 'muted: no bell, no vibration');
+  await page.locator('#muteBtn').click(); // sound on again
+  await page.waitForFunction(() => Kit.sound.left() === 0, null, { timeout: 4000 });
+  await page.locator('#heroMascot').click();
+  await page.waitForFunction(() => window.__played.length === 2, null, { timeout: 2000 });
+  assert.deepEqual((await probe(page)).played, ['notice', 'jingle'], 'the mute button itself made no sound; Gus rings again');
+});
+await test('sound: no Web Audio at all is a silent no-op, never an error', { setup: { mute: false } }, async (page) => {
+  await page.addInitScript(() => { delete window.AudioContext; delete window.webkitAudioContext; });
+  await open(page);
+  await page.locator('#heroMascot').click();
+  await page.locator('#readBtn').click();
+  assert.equal(await page.evaluate(() => Kit.sound.play('jingle')), 0);
 });
 
 // ---------- the shell ----------

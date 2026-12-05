@@ -27,6 +27,13 @@
     "blurb": "Gus, a little chef pot, serves today's school lunch and a dinner idea to go with it.",
     "color": "#178a78"
   },
+  "sound": {
+    "timbre": "bell",
+    "jingle": {
+      "notes": "E6:0.5 E6:0.5 r:0.5 C6:0.25 D6:0.25 E6:0.25 G6:0.25 C7:1.5",
+      "tempo": 184
+    }
+  },
   "backup": {
     "skip": [
       "lastVersion"

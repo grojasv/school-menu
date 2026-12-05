@@ -44,9 +44,14 @@ Read each `pNN.pdf` and look at the page image; don't parse the extracted text (
   with the longest dinner idea (the day arrows walk there).
 
 ## 6. Release and publish
+- First `git pull --rebase`: the kit-update workflow (`.github/workflows/kit-update.yml`) may have released a patch on
+  main by itself since the last pull, and the release below must start from that version.
 - A monthly data refresh is a **patch** release, in one commit: a new `## [x.y.z] - YYYY-MM-DD` section on top of
   `CHANGELOG.md` ("Data: <month> menu (<PDF filename>)" + anything notable: ES/CA disagreements, new dishes,
   mid-month changes), `VERSION` in `app.js`, `CACHE` in `sw.js` (`school-menu-x.y.z`). No `data/news.json` line for data.
+  The release tool does the three: `node kit/tools/release.mjs --patch --section Changed --note "Data: <month> menu (<PDF filename>)"`.
+- If the push is refused because main moved (a kit update landed meanwhile): `git pull --rebase`, and where the version
+  lines clash keep the bot's release and run the release tool again on top of it, then `npm test` and push.
 - `npm test` must pass (it checks that the three versions match).
 - Commit (repo git config, noreply email) and push without asking (Guille's call, November 2026); then show Guille
   a short summary (month, days, holidays/no-class days, disagreements, anything odd). Questions about new or

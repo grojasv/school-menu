@@ -7,9 +7,9 @@
 // (data/YYYY-MM.json) are not listed: the install reads data/index.json and caches the months it names.
 // Gus's recorded voice clips are not listed either: kit/speech.js keeps them in its own cache, `school-menu-speech`, across
 // releases (their file names never change meaning), so this worker leaves that cache and those requests alone.
-const CACHE = 'school-menu-1.2.0';
+const CACHE = 'school-menu-1.3.0';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'fx.js', 'today.js', 'menu.js', 'mascot.js', 'manifest.webmanifest', 'CHANGELOG.md', 'app.json',
-  'kit/core.js', 'kit/intro.js', 'kit/i18n.js', 'kit/update.js', 'kit/install.js', 'kit/news.js', 'kit/footer.js', 'kit/backup.js', 'kit/season.js', 'kit/secrets.js', 'kit/speech.js', 'kit/kit.css',
+  'kit/core.js', 'kit/intro.js', 'kit/i18n.js', 'kit/update.js', 'kit/install.js', 'kit/news.js', 'kit/footer.js', 'kit/backup.js', 'kit/season.js', 'kit/secrets.js', 'kit/speech.js', 'kit/sound.js', 'kit/share.js', 'kit/kit.css',
   'icons/icon.svg', 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
   'data/index.json', 'data/variants.json', 'data/lines.json', 'data/news.json', 'speech/manifest.json'];
 

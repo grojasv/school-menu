@@ -8,7 +8,7 @@
 //   App.before(async () => …)         any other loading to finish before the first render
 //   Object.assign(App.T, { key: { ca, es, en } })  strings (CA is this app's source and default language)
 window.App = (() => {
-  const VERSION = '1.2.0'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
+  const VERSION = '1.3.0'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree).
   const ID = 'school-menu'; // the repo name: intro key, cache name, URL
   const STORE = 'school-menu'; // the storage prefix: the repo name too
@@ -86,17 +86,39 @@ window.App = (() => {
   let muted = store.get('mute') === true;
   Kit.speech.start({ id: ID, prefix: STORE,
     onStart: () => document.body.classList.add('talking'), onEnd: () => document.body.classList.remove('talking') });
-  // Says a text aloud unless muted. onEnd: the line is over (ended, cut or muted), once.
+  // Gus's sounds (kit/sound.js): his jingle, a kitchen bell (app.json "sound"), when he is tapped, and a soft ding when
+  // "read it to me" starts. Nothing else sounds: changing the day, the language or any other button stays silent. The same
+  // mute as the voice silences them and the vibration that comes with them; nothing sounds before the first tap.
+  Kit.sound.start({ muted: () => muted });
+  // Says a text aloud unless muted. onEnd: the line is over (ended, cut or muted), once. A line asked for while a kit sound
+  // still plays (the jingle) waits for it: the voice never talks over the bell.
   let spoken = 0; // how many lines were started: a line that follows another checks nothing else spoke in between
+  let pending = 0, pendingEnd = null;
+  function cancelPending() {
+    clearTimeout(pending);
+    const end = pendingEnd;
+    pending = 0; pendingEnd = null;
+    end?.();
+  }
   function speak(text, { onEnd } = {}) {
     spoken++;
+    cancelPending();
     if (muted || !text) { onEnd?.(); return; }
-    Kit.speech.say(text, { lang: L.lang, onEnd }).catch(() => { document.body.classList.remove('talking'); });
+    const go = () => {
+      pending = 0; pendingEnd = null;
+      Kit.speech.say(text, { lang: L.lang, onEnd }).catch(() => { document.body.classList.remove('talking'); });
+    };
+    const wait = Kit.sound.left();
+    if (wait > 0) { pendingEnd = onEnd || null; pending = setTimeout(go, wait); } else go();
   }
+  // Silence now: the line being said and one still waiting for a sound.
+  function hush() { cancelPending(); Kit.speech.stop(); }
+  // A moment's sound (kit/sound.js): → ms it lasts, 0 when nothing plays (muted, before the first tap, no Web Audio).
+  const sound = (name) => { try { return Kit.sound.play(name) || 0; } catch { return 0; } };
   function setMuted(on) {
     muted = !!on;
     store.set('mute', muted);
-    if (muted) Kit.speech.stop();
+    if (muted) { hush(); Kit.sound.stop(); }
     document.dispatchEvent(new Event('mute-change'));
   }
 
@@ -117,7 +139,8 @@ window.App = (() => {
 
   // ---------- secrets: five quick taps on Gus (his own poke line and wiggle still happen on every tap), the Konami
   // code or a long press on the version for the party. Never while the app is busy or the intro plays. ----------
-  Kit.secrets.start({ mascot: '#heroMascot', line: () => line('secret'), isBusy: () => Kit.update.isBusy() || Kit.intro.on });
+  // The secret and the party bring no sounds of their own: the tap on Gus already rang his bell (a quiet utility, no fanfares).
+  Kit.secrets.start({ mascot: '#heroMascot', line: () => line('secret'), sound: () => {}, isBusy: () => Kit.update.isBusy() || Kit.intro.on });
 
   // ---------- routes and actions ----------
   const routes = {}, acts = {};
@@ -193,7 +216,7 @@ window.App = (() => {
   });
 
   return {
-    VERSION, ID, STORE, NAME, LANGS, T, t, esc, $, view, store, data, need, before, mascot, line, say, show, toast, calm, speak, setMuted,
+    VERSION, ID, STORE, NAME, LANGS, T, t, esc, $, view, store, data, need, before, mascot, line, say, show, toast, calm, speak, hush, sound, setMuted,
     routes, acts, go, route, dateFmt, newsCard, busy: (on, who) => Kit.update.busy(on, who),
     get lang() { return L.lang; },
     get muted() { return muted; },

@@ -145,8 +145,14 @@ if (live) {
       assert.ok(await page.locator('#readBtn').isEnabled(), 'sound on again');
       await page.locator('#heroMascot').tap();
       assert.equal(await page.locator('#heroMascot svg').getAttribute('class').then((c) => /pose-cheer/.test(c)), true, 'Gus cheers on a tap');
-      await page.locator('#shareBtn').tap();
+      await page.locator('#shareBtn').tap(); // the card's preview, then Share from a second tap
+      await page.locator('.kit-sh-img').waitFor();
+      await fits(page, ['.kit-sheet', '.kit-sh-img', '.kit-sh-share', '.kit-sh-save'], 'share card');
+      await page.locator('.kit-sh-share:not([disabled])').tap();
       assert.match((await page.waitForFunction(() => window.__shared).then((h) => h.jsonValue())).text, /Wednesday 2 December/, 'the share sheet gets the day');
+      // Shared as a file (the sheet closes), or as text where the browser cannot share files (it stays: close it)
+      if (await page.locator('dialog.kit-sheet').count()) await page.locator('.kit-sheet-x').tap().catch(() => {});
+      await page.locator('dialog.kit-sheet').waitFor({ state: 'detached' });
       await page.locator('.foot .kit-news-link').tap();
       await page.locator('.news li').first().waitFor();
       await fits(page, ['.back', '.news li', '.news p', '.foot .ver'], 'What\'s new');
@@ -179,7 +185,7 @@ if (live) {
       await swipe(cdp, 300, 60);
       await page.waitForTimeout(200);
       await page.locator('#shareBtn').tap();
-      await page.waitForFunction(() => window.__shared, null, { timeout: 2000 }).catch(() => assert.fail('the share tap 200 ms after a swipe did nothing'));
+      await page.locator('dialog.kit-sheet .kit-sh-img').waitFor({ timeout: 3000 }).catch(() => assert.fail('the share tap 200 ms after a swipe did nothing'));
     });
 
     // ---------- install help, safe areas, installed ----------

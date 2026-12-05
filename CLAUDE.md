@@ -51,6 +51,9 @@ no build step, GitHub Pages under `/school-menu/` (relative paths only). Built o
   412×915, 640×360 and 844×390 in light and dark, and text at 130 % on 360×640 and 160 % on 390×844 (font sizes that should follow the phone's
   text size are in `rem`). Run with `npm start` (port 8765).
 - **Voice:** nothing speaks before a tap or on a day change; one mute (`school-menu.mute`) silences everything and the app works fully muted.
+- **Sounds** (`kit/sound.js`, 1.3.0): Gus's jingle, a kitchen bell (`app.json` `sound`), only when he is tapped, and a soft `notice` when "read it to me" starts; nothing else sounds (no day, language, share or mute sound; the secrets get `sound: () => {}`). A line waits for a playing sound (`App.speak`, `Kit.sound.left()`); the same mute silences sounds and vibration.
+- **Share** (`kit/share.js`): one button under the cards opens the day's menu as a card (`acts.share` in `today.js`); the text that goes with it is `Menu.shareText` plus the link.
+- **Kit updates by themselves:** `.github/workflows/kit-update.yml` (the skeleton's, byte for byte; never edit it here) releases a patch with `kit/tools/release.mjs` when the tests pass. Keep `VERSION`, `CACHE` and the changelog heading in their standard places so the tool can bump them, and `git pull --rebase` before any release.
 - **Swipes:** a sideways swipe never scrolls the page (`touch-action: pan-y pinch-zoom` on the body, touchmove preventDefault once the swipe is
   sideways), so it leaves no fling that would eat the next tap. `test-phone.mjs` "swipe then tap" checks it at full speed.
 - Everything on the phone is in `localStorage` under `school-menu.*` through `App.store` (the kit uses the same prefix; never rename it; the only exception:
