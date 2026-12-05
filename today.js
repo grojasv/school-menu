@@ -158,7 +158,7 @@
   document.addEventListener('intro-end', () => App.fx.dayIn($('day'), 'up'));
 
   // ---------- keyboard and swipe, on the main screen only ----------
-  const onHome = () => App.current === 'home' && !document.documentElement.classList.contains('intro');
+  const onHome = () => App.current === 'home' && !document.documentElement.classList.contains('kit-intro');
   document.addEventListener('keydown', (e) => {
     if (!onHome() || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'ArrowLeft') go(-1);

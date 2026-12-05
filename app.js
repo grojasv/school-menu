@@ -8,7 +8,7 @@
 //   App.before(async () => …)         any other loading to finish before the first render
 //   Object.assign(App.T, { key: { ca, es, en } })  strings (CA is this app's source and default language)
 window.App = (() => {
-  const VERSION = '1.1.0'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
+  const VERSION = '1.1.1'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree).
   const ID = 'school-menu'; // the repo name: intro key, cache name, URL
   const STORE = 'school-menu'; // the storage prefix: the repo name too
@@ -57,7 +57,8 @@ window.App = (() => {
   const need = (name, fallback) => { wanted[name] = fallback; };
   const tasks = [];
   const before = (fn) => { tasks.push(fn); };
-  let news = Kit.news.create({ items: [], store }); // What's new: filled once data/news.json is in
+  // What's new: filled once data/news.json is in. itemClass 'card': the entries keep Gus's chunky card look.
+  let news = Kit.news.create({ items: [], store, itemClass: 'card' });
 
   // ---------- the mascot: lines, bubble, toast ----------
   const mascot = (pose) => (window.Mascot ? window.Mascot.svg(pose) : '');
@@ -94,8 +95,7 @@ window.App = (() => {
   Kit.config({ say: (text) => show(text, { pose: 'cheer' }), toast: (text) => toast(text) }); // the kit speaks through Gus
 
   // ---------- secrets: five quick taps on Gus (his own poke line and wiggle still happen on every tap), the Konami
-  // code or a long press on the version for the party. Never while the app is busy or the intro plays.
-  // Started before the app's own click listener: a tap on Gus redraws him, and the kit must see the tap before that. ----------
+  // code or a long press on the version for the party. Never while the app is busy or the intro plays. ----------
   Kit.secrets.start({ mascot: '#heroMascot', line: () => line('secret'), isBusy: () => Kit.update.isBusy() || Kit.intro.on });
 
   // ---------- routes and actions ----------
@@ -129,10 +129,11 @@ window.App = (() => {
   routes.news = { render() { news.page(view); footer.render(); } };
   routes.changelog = { render() { Kit.news.changelog(view); } };
 
-  // ---------- shell: footer (install, version, What's new, More, RV Labs), language ----------
+  // ---------- shell: footer (install, version, What's new, More, RV Labs), language. The footer redraws itself on a
+  // language change; it is drawn again by hand only when the news dot may change (news loaded, What's new seen). ----------
   const footer = Kit.footer.mount(foot, { news: { href: '#/news', unseen: () => news.unseen() } });
   L.switcher(document.querySelector('.langs'));
-  L.onChange(() => { $('brandHead')?.setAttribute('title', t('mascotLabel')); footer.render(); route(); });
+  L.onChange(() => { $('brandHead')?.setAttribute('title', t('mascotLabel')); route(); });
   window.addEventListener('hashchange', route);
   if ($('brandHead') && window.Mascot) $('brandHead').innerHTML = window.Mascot.head('idle');
 
@@ -162,8 +163,9 @@ window.App = (() => {
       // Everyone else: a first visit counts everything as seen (the kit's rule).
       const before = migrated && store.get('newsSeen') == null ? (data.news || []).find((n) => /^0\./.test(n.version)) : null;
       if (before) store.set('newsSeen', before.id);
-      news = Kit.news.create({ items: data.news, store });
+      news = Kit.news.create({ items: data.news, store, itemClass: 'card' });
       loaded = true;
+      footer.render(); // the news dot, now that the news are in
       L.set(L.lang);
       if (Kit.update.justUpdated({ version: VERSION, store })) setTimeout(() => toast(t('updated', { v: VERSION }), { pose: 'cheer' }), Kit.intro.on ? 2400 : 600);
     });

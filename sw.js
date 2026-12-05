@@ -5,7 +5,7 @@
 // installs the new worker, which takes over at once and deletes every older cache; kit/update.js then reloads the page once.
 // SHELL lists every file the app needs offline (scripts/validate.mjs checks that each one exists). The month files
 // (data/YYYY-MM.json) are not listed: the install reads data/index.json and caches the months it names.
-const CACHE = 'school-menu-1.1.0';
+const CACHE = 'school-menu-1.1.1';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'fx.js', 'today.js', 'menu.js', 'mascot.js', 'manifest.webmanifest', 'CHANGELOG.md', 'app.json',
   'kit/core.js', 'kit/intro.js', 'kit/i18n.js', 'kit/update.js', 'kit/install.js', 'kit/news.js', 'kit/footer.js', 'kit/backup.js', 'kit/season.js', 'kit/secrets.js', 'kit/kit.css',
   'icons/icon.svg', 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/apple-touch-icon.png',

@@ -71,9 +71,13 @@ async function open(page, url = URL_) {
   await page.locator('#day .card').first().waitFor();
 }
 const dateIs = (page, s) => page.waitForFunction((x) => document.getElementById('date')?.textContent === x, s, { timeout: 3000 });
-async function swipe(cdp, from, to, y = 420) { // a real finger: touchStart, moves, touchEnd
+// A real finger: touchStart, moves, a short stop, touchEnd. The stop matters: lifted at full speed, the finger leaves
+// Chrome a fling, and on Linux Chrome eats the next tap for about a second (a tap that stops a fling is no click), so
+// the ‹ tapped right after it did nothing on GitHub's runner. The app only reads how far the finger went.
+async function swipe(cdp, from, to, y = 420) {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from, y }] });
   for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from + ((to - from) * i) / 6, y }] });
+  await new Promise((r) => setTimeout(r, 80));
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 async function fits(page, selectors, where) { // nothing wider than the screen, nothing cut by its own box
@@ -187,12 +191,21 @@ if (live) {
     });
 
     // ---------- landscape, and a bigger text size ----------
-    await test('landscape in the browser, then back to portrait', phone, {}, async (page) => {
+    await test('landscape in the browser, then back to portrait', phone, {}, async (page, { cdp }) => {
       await open(page);
       await page.setViewportSize({ width: phone.viewport.height, height: phone.viewport.width });
+      // turned with the camera on the left: a safe area on that side only
+      await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, bottom: phone.insets.bottom ? 21 : 0, left: phone.insets.top, right: 0 } });
       await page.waitForTimeout(200);
       await fits(page, MAIN, 'landscape');
       assert.ok(await arrowsOnScreen(page), 'the arrows stay on screen in landscape');
+      // The day bar's background spans the whole screen (its content stays in the column), also once scrolled under it.
+      await page.evaluate(() => scrollTo(0, 200));
+      const bar = await page.evaluate(() => { const el = document.querySelector('.daybar'), r = el.getBoundingClientRect(), b = getComputedStyle(el, '::before');
+        return { left: r.left + parseFloat(b.left), right: r.right - parseFloat(b.right), top: r.top, bg: b.backgroundColor, W: innerWidth }; });
+      assert.ok(bar.left <= 0 && bar.right >= bar.W && bar.bg !== 'rgba(0, 0, 0, 0)', `the day bar spans the screen (${JSON.stringify(bar)})`);
+      await page.evaluate(() => scrollTo(0, 0));
+      await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: phone.insets });
       await page.locator('#next').tap();
       await dateIs(page, 'dijous, 3 de desembre');
       await page.setViewportSize(phone.viewport);

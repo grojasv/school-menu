@@ -2,6 +2,14 @@
 
 All notable changes to School Menu (called Menú Mellis until 0.7.3). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or monthly data = patch.
 
+## [1.1.1] - 2026-12-05
+### Fixed
+- **Landscape:** on a phone turned sideways, the day bar's background now spans the whole screen, safe areas included, instead of stopping at the 560 px column (the arrows stay in the column). `test-phone.mjs` checks it with a camera cutout on one side.
+- **CI on Linux:** the phone test's swipe now stops before the finger lifts. Lifted at full speed, it left Chrome a fling, and on Linux Chrome eats the next tap for about a second (a tap that stops a fling is no click), so the ‹ tapped right after the swipe did nothing on GitHub's runner while it passed on macOS. The app was not at fault: it only reads how far the finger went.
+
+### Changed
+- **Kit 1.2.0** (from 1.0.0; `kit/speech.js` from 1.1.0 is synced but not loaded: Gus has no voice). Workarounds the kit now covers are gone: the app's own intro hide rule (`kit.css` has it; the class on `<html>` is now `kit-intro`, and `today.js` and the browser test read that), the stronger `.mascot.kit-glow` rule (the kit's glow now stacks on Gus's halo), the footer redraw on every language change (the footer redraws itself; it is still drawn by hand once the news are in and when What's new is seen, for the dot), and the note that the secrets had to start before the app's click listener (the kit now counts taps in the capture phase). What's new keeps Gus's card look on purpose (`itemClass: 'card'`).
+
 ## [1.1.0] - 2026-12-05
 ### Added
 - **Costumes:** Gus dresses up for the season, by the phone's date: a Santa hat in place of his chef's hat from 1 December to 6 January, a party hat on New Year's Day and on the app's birthday (22 October, when Menú Mellis first went live), a witch hat for Halloween, a rose in his chef's hat on Sant Jordi, and sunglasses in July and August (on a day off, when he already wears his own, he holds an ice lolly instead). `?season=christmas` (or any season, or `none`) forces one.

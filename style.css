@@ -96,7 +96,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- the day bar: always on screen ---------- */
 .daybar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; margin: 0 calc(-1 * clamp(10px, 3.6vw, 16px));
-  padding: 8px clamp(10px, 3.6vw, 16px) 8px; background: var(--bar); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  padding: 8px clamp(10px, 3.6vw, 16px) 8px; }
+/* The bar's background reaches both edges of the screen even where the column is narrower (a phone in landscape), notch
+   side included (the column is centred between the safe areas, not on the screen); the arrows stay in the column. */
+.daybar::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; --off: calc((env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / 2);
+  left: calc(50% - 50vw - var(--off)); right: calc(50% - 50vw + var(--off));
+  background: var(--bar); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .arrow { flex: none; width: 48px; height: 48px; border-radius: 16px; border: 2.5px solid var(--edge); color: #fff; box-shadow: var(--pop);
   font-size: 32px; font-weight: 800; line-height: 1; padding: 0 0 5px; transition: transform 0.1s; }
 #prev { background: var(--brand2); }
@@ -217,8 +222,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .toast.show { animation: toast-in 0.3s cubic-bezier(0.3, 1.4, 0.5, 1); }
 .toast-head { flex: 0 0 44px; filter: var(--halo); } .toast-head svg { display: block; width: 100%; height: auto; }
 
-/* ---------- intro: the <head> script adds .intro to <html> before the first paint; fx.js plays it ---------- */
-.intro body > :not(.intro-layer) { visibility: hidden; }
+/* ---------- intro: kit/intro.js in <head> adds .kit-intro to <html> before the first paint (kit.css hides the app); fx.js plays it ---------- */
 .intro-layer { position: fixed; inset: 0; z-index: 100; background: #13806f; color: #fff; overflow: hidden; cursor: pointer; display: grid; place-items: center;
   background-image: radial-gradient(rgb(255 255 255 / 13%) 2px, transparent 2.5px); background-size: 26px 26px; }
 .intro-layer.out { animation: fade-out 0.35s ease forwards; pointer-events: none; }
@@ -292,4 +296,3 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .foot .kit-more-btn { text-decoration: none; font-weight: inherit; }
 .foot .kit-more-btn:hover { text-decoration: underline; }
 .foot .ver > * { white-space: nowrap; } /* on a narrow phone the line wraps between its parts, never inside "RV Labs" */
-.mascot.kit-glow { filter: drop-shadow(0 0 6px #ffd23f) drop-shadow(0 0 2px #ffd23f); } /* the secret with reduced motion: .mascot's own filter would hide it */

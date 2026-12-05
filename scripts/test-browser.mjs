@@ -63,7 +63,7 @@ async function test(name, { width = 390, height = 844, dark = false, motion = 'n
       // blocking kit/intro.js in <head> still loads: nothing of the app is painted then)
       if (!document.documentElement || !document.querySelector('.top')) { requestAnimationFrame(probe); return; }
       const top = document.querySelector('.top');
-      window.__firstFrame = { intro: document.documentElement.classList.contains('intro'), shown: !!top && getComputedStyle(top).visibility !== 'hidden' };
+      window.__firstFrame = { intro: document.documentElement.classList.contains('kit-intro'), shown: !!top && getComputedStyle(top).visibility !== 'hidden' };
     };
     requestAnimationFrame(probe);
   }, [STORE, setup, raw, intro]);
@@ -77,14 +77,14 @@ async function test(name, { width = 390, height = 844, dark = false, motion = 'n
 }
 
 // ---------- helpers ----------
-const playing = (page) => page.evaluate(() => document.documentElement.classList.contains('intro'));
+const playing = (page) => page.evaluate(() => document.documentElement.classList.contains('kit-intro'));
 const stored = (page, k) => page.evaluate(([id, key]) => JSON.parse(localStorage.getItem(`${id}.${key}`)), [STORE, k]);
 const text = async (page, sel) => (await page.locator(sel).innerText()).trim();
 const pose = (page) => page.locator('#heroMascot svg').getAttribute('class').then((c) => c.match(/pose-(\w+)/)[1]);
 async function open(page, url = URL_) { // open the app and wait until the menu (or a card) is drawn and the intro is over
   await page.goto(url);
   await page.locator('#day .card').first().waitFor();
-  await page.waitForFunction(() => !document.documentElement.classList.contains('intro') && !document.getElementById('intro'), null, { timeout: 4000 });
+  await page.waitForFunction(() => !document.documentElement.classList.contains('kit-intro') && !document.getElementById('intro'), null, { timeout: 4000 });
 }
 const dateIs = (page, s) => page.waitForFunction((x) => document.getElementById('date')?.textContent === x, s, { timeout: 3000 });
 // Nothing wider than the screen, nothing that leaves it sideways, and no text cut by its own box.

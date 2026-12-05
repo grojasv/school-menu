@@ -9,7 +9,7 @@
   });
 
   // ---------- intro: once per app open, main screen only, about 2 s ----------
-  // kit/intro.js already decided in <head> (it adds .intro to <html>, which hides the app) and plays the layer: a tap
+  // kit/intro.js already decided in <head> (it adds .kit-intro to <html>, and kit.css hides the app) and plays the layer: a tap
   // anywhere skips it. Here is what it shows: Gus drops in with steam rising, the name pops in letter by letter; when it
   // ends, the day's menu rises into place (today.js listens for intro-end).
   function intro() {
