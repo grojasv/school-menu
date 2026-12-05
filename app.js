@@ -131,6 +131,9 @@ window.App = (() => {
   window.addEventListener('hashchange', route);
   if ($('brandHead') && window.Mascot) $('brandHead').innerHTML = window.Mascot.head('idle');
 
+  // ---------- seasonal costumes: app.json says where they go on Gus (a Santa hat in place of the chef's hat, …) ----------
+  Kit.season.start();
+
   // ---------- updates: the kit checks on return and reloads once, never while busy (App.busy) ----------
   Kit.update.start();
 

@@ -361,6 +361,34 @@ await test('shell: footer, What\'s new, install help, Gus on a tap', {}, async (
   assert.equal(await page.locator('#brandHead svg').count(), 1, 'Gus in the brand');
 });
 
+// ---------- seasonal costumes (kit/season.js, anchors in app.json) ----------
+const costume = (page, sel = '#heroMascot svg') => page.locator(sel).evaluate((svg) => ({
+  season: svg.dataset.kitCostume || null, chefHat: svg.querySelector('.mascot-hat')?.getAttribute('visibility') !== 'hidden',
+  parts: [...svg.querySelectorAll('.kit-costume')].length, inBody: !!svg.querySelector('.mascot-body > .kit-costume'),
+}));
+await test('costumes: in December Gus swaps the chef\'s hat for a Santa hat, also after a day change and in the intro', { intro: true }, async (page) => {
+  await page.goto(URL_);
+  await page.locator('#intro .intro-mascot svg[data-kit-costume="christmas"]').waitFor({ timeout: 2000 });
+  await page.waitForFunction(() => !document.getElementById('intro'), null, { timeout: 4000 });
+  await page.locator('#heroMascot svg[data-kit-costume]').waitFor();
+  assert.deepEqual(await costume(page), { season: 'christmas', chefHat: false, parts: 1, inBody: true }, 'a Santa hat inside the bobbing body, the chef\'s hat hidden');
+  await page.locator('#next').click();
+  await dateIs(page, 'dijous, 3 de desembre');
+  await page.locator('#heroMascot svg[data-kit-costume]').waitFor();
+  assert.equal((await costume(page)).season, 'christmas', 'dressed again when Gus is redrawn');
+  assert.equal(await page.locator('#brandHead svg[data-kit-costume]').count(), 0, 'the brand keeps the chef\'s hat');
+});
+await test('costumes: ?season=none takes it off; in summer no second pair of sunglasses on a holiday', { date: DAY.holiday }, async (page) => {
+  await open(page, `${URL_}?season=none`);
+  await page.waitForTimeout(300);
+  assert.deepEqual(await costume(page), { season: null, chefHat: true, parts: 0, inBody: false });
+  await open(page, `${URL_}?season=summer`);
+  await page.locator('#heroMascot svg[data-kit-costume]').waitFor();
+  assert.equal(await pose(page), 'holiday');
+  assert.equal(await page.locator('#heroMascot .kit-costume').evaluate((g) => g.innerHTML.includes('#ff4f79')), false, 'his own sunglasses, not the kit\'s on top');
+  assert.equal((await costume(page)).chefHat, true, 'summer keeps the chef\'s hat');
+});
+
 // ---------- updates and offline (a real service worker) ----------
 await test('updates: no reload on first install, waits while busy, reloads once, works offline', { sw: true, locale: 'en-GB' }, async (page, ctx) => {
   bumped = false;
