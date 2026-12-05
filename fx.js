@@ -9,36 +9,24 @@
   });
 
   // ---------- intro: once per app open, main screen only, about 2 s ----------
-  // The <head> script already decided (it adds .intro to <html>, which hides the app). Gus drops in with steam rising,
-  // the name pops in letter by letter, then the day's menu rises into place. A tap anywhere skips it.
+  // kit/intro.js already decided in <head> (it adds .intro to <html>, which hides the app) and plays the layer: a tap
+  // anywhere skips it. Here is what it shows: Gus drops in with steam rising, the name pops in letter by letter; when it
+  // ends, the day's menu rises into place (today.js listens for intro-end).
   function intro() {
-    const root = document.documentElement;
-    if (!root.classList.contains('intro')) return;
     let k = 0;
     // Each word stays whole (a nowrap box), so a long name wraps between words, never inside one.
     const letters = (text) => text.split(' ').map((w) => `<span class="w">${[...w].map((c) => `<span style="--i:${k++}">${esc(c)}</span>`).join('')}</span>`).join(' ');
     const words = App.NAME.split(' '), last = words.pop(); // the last word stands out, as in the brand
-    const el = Object.assign(document.createElement('div'), { id: 'intro', className: 'intro-layer' });
-    el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = `<div class="intro-stage">
+    Kit.intro.play({
+      ms: 2000,
+      html: `<div class="intro-stage">
         <div class="intro-mascot">${App.mascot('cheer')}</div>
         <p class="intro-name">${letters(words.join(' '))} <b>${letters(last)}</b></p>
         <p class="intro-skip">${esc(t('skip'))}</p>
       </div>
-      ${Array.from({ length: 9 }, (_, i) => `<i class="intro-steam" style="--x:${8 + i * 10.5}%;--d:${(0.15 + (i % 4) * 0.12).toFixed(2)}s;--s:${12 + (i % 3) * 8}px"></i>`).join('')}`;
-    document.body.append(el);
-    let gone = false;
-    const leave = (fast) => {
-      if (gone) return; gone = true;
-      el.classList.add(fast ? 'skip' : 'out');
-      root.classList.remove('intro');
-      document.body.classList.add('hub-in');
-      document.dispatchEvent(new Event('intro-end')); // today.js bounces the day's cards in
-      setTimeout(() => el.remove(), fast ? 160 : 360);
-      setTimeout(() => document.body.classList.remove('hub-in'), 900);
-    };
-    el.addEventListener('pointerdown', () => leave(true));
-    setTimeout(leave, 2000);
+      ${Array.from({ length: 9 }, (_, i) => `<i class="intro-steam" style="--x:${8 + i * 10.5}%;--d:${(0.15 + (i % 4) * 0.12).toFixed(2)}s;--s:${12 + (i % 3) * 8}px"></i>`).join('')}`,
+      onEnd: () => document.dispatchEvent(new Event('intro-end')), // today.js bounces the day's cards in
+    });
   }
 
   // ---------- the day's cards ----------

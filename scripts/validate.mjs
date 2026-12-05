@@ -146,7 +146,7 @@ export function validateApp(root) {
   if (CACHE !== `${ID}-${VERSION}`) err(`sw.js CACHE ${CACHE} != ${ID}-${VERSION}`);
   if (STORE !== ID) err(`app.js STORE ${STORE} != ID ${ID}`);
   if (json('package.json').name !== ID) err(`package.json name != app.js ID ${ID}`);
-  if (!html.includes(`'${ID}.intro'`)) err(`index.html: the intro key must be '${ID}.intro'`);
+  if (!html.includes(`<script src="kit/intro.js" data-id="${ID}"></script>`)) err(`index.html: the intro must be decided by kit/intro.js with data-id="${ID}" (key '${ID}.intro')`);
 
   // player-facing news
   const news = json('data/news.json');

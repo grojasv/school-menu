@@ -6,7 +6,8 @@
 // SHELL lists every file the app needs offline (scripts/validate.mjs checks that each one exists). The month files
 // (data/YYYY-MM.json) are not listed: the install reads data/index.json and caches the months it names.
 const CACHE = 'school-menu-1.0.0';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'fx.js', 'today.js', 'menu.js', 'mascot.js', 'manifest.webmanifest', 'CHANGELOG.md',
+const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'fx.js', 'today.js', 'menu.js', 'mascot.js', 'manifest.webmanifest', 'CHANGELOG.md', 'app.json',
+  'kit/core.js', 'kit/intro.js', 'kit/i18n.js', 'kit/update.js', 'kit/install.js', 'kit/news.js', 'kit/footer.js', 'kit/kit.css',
   'icons/icon.svg', 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
   'data/index.json', 'data/variants.json', 'data/lines.json', 'data/news.json'];
 

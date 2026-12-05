@@ -287,3 +287,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .confetti { display: none; }
 }
+
+/* ---------- the kit's pieces in Gus's kitchen (kit/kit.css loads first; these win) ---------- */
+.foot .kit-more-btn { text-decoration: none; font-weight: inherit; }
+.foot .kit-more-btn:hover { text-decoration: underline; }
