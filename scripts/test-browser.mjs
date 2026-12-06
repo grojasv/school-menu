@@ -194,8 +194,8 @@ await test('headings and hit areas: an h1 with the day, small links reachable ab
     return b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + 2)); });
   assert.ok(top, 'the PDF link\'s hit area never covers the share button');
   // The footer's links and More: the kit's tap areas (1.3.2). Up and down from the middle, as a finger finds it, each takes a tap
-  // about 44 px tall, or as tall as its neighbours leave room for (another link, the version, the page above the footer): on two
-  // close lines of links (Linux's wider fonts) the kit shares the gap between them.
+  // about 44 px tall (at least 40, the skeleton audit's tap-size line), or as tall as its neighbours leave room for (another link,
+  // the version, the page above the footer): on two close lines of links (Linux's wider fonts) the kit shares the gaps.
   await page.locator('.foot').scrollIntoViewIfNeeded();
   const foot = await page.evaluate(() => [...document.querySelectorAll('.foot .ver a, .foot .kit-more-btn')].filter((e) => e.getClientRects().length === 1).map((e) => {
     const r = e.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, f = document.querySelector('.foot');
@@ -209,7 +209,7 @@ await test('headings and hit areas: an h1 with the day, small links reachable ab
   assert.ok(foot.length >= 3, `the footer's links: ${foot.length}`);
   for (const { text, h, up, down } of foot) {
     const span = Math.round(h + up.reach + down.reach), boxed = up.stop === 'neighbour' && down.stop === 'neighbour';
-    assert.ok(span >= 43 || boxed, `«${text}»: a tap ${span}px tall with room left (${JSON.stringify({ up, down })})`);
+    assert.ok(span >= 40 || boxed, `«${text}»: a tap ${span}px tall with room left (${JSON.stringify({ up, down })})`);
   }
   // a tap below the footer's "More" (inside its tap area, outside the text) opens the sheet
   await page.locator('.foot .kit-more-btn').scrollIntoViewIfNeeded();
