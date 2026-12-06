@@ -184,7 +184,7 @@ await test('headings and hit areas: an h1 with the day, small links reachable ab
   await open(page);
   assert.deepEqual(await page.locator('h1').allInnerTexts().then((a) => a.map((s) => s.replace(/\s+/g, ' ').trim())), ['AVUI Dimecres, 2 de desembre']);
   assert.deepEqual(await page.locator('main h2').evaluateAll((hs) => hs.map((h) => h.closest('section').className.split(' ')[1])), ['lunch', 'dinner']);
-  const hits = await page.evaluate(() => ['.source a', '.foot .kit-more-btn', '.foot .ver a', '.langs button'].map((sel) => {
+  const hits = await page.evaluate(() => ['.source a', '.langs button'].map((sel) => {
     const e = document.querySelector(sel), r = e.getBoundingClientRect(), a = getComputedStyle(e, '::after');
     const h = r.height - parseFloat(a.top) - parseFloat(a.bottom), w = r.width - parseFloat(a.left) - parseFloat(a.right);
     return { sel, w: Math.round(w), h: Math.round(h) };
@@ -193,10 +193,30 @@ await test('headings and hit areas: an h1 with the day, small links reachable ab
   const top = await page.evaluate(() => { const b = document.getElementById('shareBtn'); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect();
     return b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + 2)); });
   assert.ok(top, 'the PDF link\'s hit area never covers the share button');
-  // a tap just below the footer's "More" (inside its hit area, outside the text) opens the sheet
+  // The footer's links and More: the kit's tap areas (1.3.2). Up and down from the middle, as a finger finds it, each takes a tap
+  // about 44 px tall, or as tall as its neighbours leave room for (another link, the version, the page above the footer): on two
+  // close lines of links (Linux's wider fonts) the kit shares the gap between them.
+  await page.locator('.foot').scrollIntoViewIfNeeded();
+  const foot = await page.evaluate(() => [...document.querySelectorAll('.foot .ver a, .foot .kit-more-btn')].filter((e) => e.getClientRects().length === 1).map((e) => {
+    const r = e.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, f = document.querySelector('.foot');
+    const tappable = 'a[href], button, [role="button"], .kit-ver-name';
+    const scan = (dir) => { for (let d = 1; d <= 22; d++) { const y = cy + dir * d, at = document.elementFromPoint(cx, y);
+      if (e.contains(at)) continue;
+      if (!at || !f.contains(at) || at.closest(tappable)) return { stop: 'neighbour', reach: d - 1 }; // or outside the footer
+      return { stop: 'dead', reach: d - 1, at: at.className || at.tagName }; } return { stop: 'max', reach: 22 }; };
+    return { text: e.textContent.trim(), h: r.height, up: scan(-1), down: scan(1) };
+  }));
+  assert.ok(foot.length >= 3, `the footer's links: ${foot.length}`);
+  for (const { text, h, up, down } of foot) {
+    const span = Math.round(h + up.reach + down.reach), boxed = up.stop === 'neighbour' && down.stop === 'neighbour';
+    assert.ok(span >= 43 || boxed, `«${text}»: a tap ${span}px tall with room left (${JSON.stringify({ up, down })})`);
+  }
+  // a tap below the footer's "More" (inside its tap area, outside the text) opens the sheet
   await page.locator('.foot .kit-more-btn').scrollIntoViewIfNeeded();
   const box = await page.locator('.foot .kit-more-btn').boundingBox();
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height + 8);
+  const below = Math.min(8, foot.find((x) => x.text === 'Més')?.down.reach ?? 0);
+  if (below >= 2) await page.mouse.click(box.x + box.width / 2, box.y + box.height + below - 1);
+  else await page.locator('.foot .kit-more-btn').click();
   await page.locator('.kit-sheet').waitFor({ timeout: 2000 });
   // the sheet's close button: the kit's 44 px tap area (1.3.2), no hit-area rule of the app's own for the footer or the sheet
   const x = await page.locator('.kit-sheet-x').evaluate((e) => { const a = getComputedStyle(e, '::after'); // insets count from inside the border
