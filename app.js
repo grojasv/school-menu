@@ -8,7 +8,7 @@
 //   App.before(async () => …)         any other loading to finish before the first render
 //   Object.assign(App.T, { key: { ca, es, en } })  strings (CA is this app's source and default language)
 window.App = (() => {
-  const VERSION = '1.3.5'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
+  const VERSION = '1.4.0'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree).
   const ID = 'school-menu'; // the repo name: intro key, cache name, URL
   const STORE = 'school-menu'; // the storage prefix: the repo name too

@@ -45,7 +45,7 @@
       linear-gradient(160deg, #221922 0%, #1d1620 50%, #161a22 100%);
     --bar: rgb(29 22 32 / 90%);
     --night: linear-gradient(150deg, #3b2a78 0%, #1f2a5e 100%);
-    --halo: drop-shadow(0 0 1.5px #ffe3d8) drop-shadow(0 0 1px #ffe3d8);
+    --halo: var(--kit-rim);
   }
 }
 :root[data-theme="dark"] {
@@ -59,7 +59,7 @@
     linear-gradient(160deg, #221922 0%, #1d1620 50%, #161a22 100%);
   --bar: rgb(29 22 32 / 90%);
   --night: linear-gradient(150deg, #3b2a78 0%, #1f2a5e 100%);
-  --halo: drop-shadow(0 0 1.5px #ffe3d8) drop-shadow(0 0 1px #ffe3d8);
+  --halo: var(--kit-rim);
 }
 
 * { box-sizing: border-box; }

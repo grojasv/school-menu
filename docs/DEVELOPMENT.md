@@ -67,7 +67,7 @@ so `/update-menu` needs no voice step and a new month can never leave the voice 
 
 ## Images
 ```bash
-npm run icons    # icons/ and docs/mascot.svg from mascot.js (--svg-only skips the PNGs)
+npm run icons    # icons/ and docs/mascot.svg from mascot.js, by the kit's recipe (kit/tools/icons.mjs): Gus's real head on flat teal, a maskable set, the portrait in the shared 238 × 220 frame
 npm run og       # icons/og.png, the link preview, from <title> and og:description
 npm run shots    # docs/phones.png: intro, a school day and a holiday at 390×844, framed (scripts/frame.mjs)
 ```

@@ -1,6 +1,7 @@
 {
   "id": "school-menu",
   "name": "School Menu",
+  "short": "Menú",
   "mascot": "Gus",
   "pitch": "Today’s school lunch and a dinner idea, served by Gus the chef pot.",
   "description": "En Gus, l’olla xef, et diu què es dina avui al menjador del CIDE i et proposa un sopar.",
@@ -17,7 +18,8 @@
     "background": "#fff4e4",
     "og": "#13806f",
     "ogInk": "#fff4e4",
-    "icon": "#13806f"
+    "icon": "#13806f",
+    "ink": "#3b2a2a"
   },
   "url": "https://grojasv.github.io/school-menu/",
   "repo": "https://github.com/grojasv/school-menu",

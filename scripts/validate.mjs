@@ -7,10 +7,12 @@
 // - data/news.json: well formed, versions that exist in CHANGELOG.md
 // - one version in app.js, CHANGELOG.md and the service worker's cache name; one id for storage, intro and cache
 // - every file in the service worker's SHELL exists, and every file index.html loads is in SHELL
-// - index.html has the tags in the RV Labs conventions, the manifest is complete, and icons/og.png is 1200 × 630
+// - index.html has the tags in the RV Labs conventions, the manifest is complete, icons/og.png is 1200 × 630, and the icons are the
+//   ones kit/tools/icons.mjs makes
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkIcons } from '../kit/tools/icons.mjs';
 
 const STATUSES = ['school', 'holiday', 'no-classes'];
 const ROLES = ['first', 'second', 'side', 'dessert', 'bread'];
@@ -212,6 +214,7 @@ export function validateApp(root) {
   if (description && manifest.description !== description) err('manifest: description must match the meta description');
   for (const i of manifest.icons || []) if (!existsSync(join(root, i.src))) err(`manifest: ${i.src} does not exist`);
   if (!(manifest.icons || []).some((i) => i.purpose === 'maskable')) err('manifest: no maskable icon');
+  for (const m of checkIcons(root)) err(m);
 
   return { errors, summary: `version ${VERSION}, ${Object.keys(lines).length} line pools, ${news.length} news, ${shell.length} shell files` };
 }

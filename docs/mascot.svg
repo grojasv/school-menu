@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" class="mascot-svg pose-cheer" role="img" aria-label="Gus"><ellipse class="mascot-shadow" cx="100" cy="212" rx="52" ry="6" fill="#3b2a2a" opacity="0.16"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 238 220" width="238" height="220" role="img" aria-label="Gus">
+<svg x="17.08" y="6.51" width="203.84" height="203.84" overflow="visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" class="mascot-svg pose-cheer" role="img" aria-label="Gus"><ellipse class="mascot-shadow" cx="100" cy="212" rx="52" ry="6" fill="#3b2a2a" opacity="0.16"/>
     <g class="mascot-body">
       <ellipse cx="76" cy="203" rx="13" ry="7" fill="#3b2a2a"/>
       <ellipse cx="124" cy="203" rx="13" ry="7" fill="#3b2a2a"/>
@@ -30,3 +31,4 @@
         <path d="M92,172 Q100,166 108,172 Q100,180 92,172 Z" fill="#ff7a8a"/></g>
     </g>
     <g class="mascot-steam"><path d="M40,92 q-8,-9 0,-18 q8,-9 0,-18" fill="none" stroke="#3b2a2a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M160,92 q8,-9 0,-18 q-8,-9 0,-18" fill="none" stroke="#3b2a2a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><polygon class="mascot-spark" points="24.0,29.0 27.3,36.7 35.0,40.0 27.3,43.3 24.0,51.0 20.7,43.3 13.0,40.0 20.7,36.7" fill="#ffd23f" stroke="#3b2a2a" stroke-width="2.5" stroke-linejoin="round"/><polygon class="mascot-spark" points="178.0,21.0 180.7,27.3 187.0,30.0 180.7,32.7 178.0,39.0 175.3,32.7 169.0,30.0 175.3,27.3" fill="#ffd23f" stroke="#3b2a2a" stroke-width="2.5" stroke-linejoin="round"/><polygon class="mascot-spark" points="186.0,86.0 187.8,90.2 192.0,92.0 187.8,93.8 186.0,98.0 184.2,93.8 180.0,92.0 184.2,90.2" fill="#ffd23f" stroke="#3b2a2a" stroke-width="2.5" stroke-linejoin="round"/></svg>
+</svg>

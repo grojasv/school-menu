@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "School Menu · Gus",
-  "short_name": "School Menu",
+  "short_name": "Menú",
   "description": "En Gus, l’olla xef, et diu què es dina avui al menjador del CIDE i et proposa un sopar.",
   "lang": "ca",
   "start_url": "./",
@@ -13,6 +13,7 @@
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
     { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]

@@ -62,5 +62,6 @@ no build step, GitHub Pages under `/school-menu/` (relative paths only). Built o
   (`school-menu-<version>`), a line in `data/news.json` when families would notice, new files in `SHELL`. All in the same commit as the change.
   New feature = minor, fix or monthly data = patch.
 - Icons and `docs/mascot.svg` come from `npm run icons`, the link preview from `npm run og`, `docs/phones.png` from `npm run shots`. Never edit them by hand; look at them after.
+  The icon is the kit's recipe (`kit/tools/icons.mjs`): Gus's real head on flat teal (`app.json` `colors.icon`, outline `colors.ink`). The name under the icon is `Menú` (`app.json` `short`); the full name stays School Menu.
 - Tooling is Node and Google Chrome only: no uv, no Python tools.
 - Commits use the GitHub noreply email (repo-local git config), never a work address.

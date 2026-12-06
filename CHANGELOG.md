@@ -2,6 +2,15 @@
 
 All notable changes to School Menu (called Menú Mellis until 0.7.3). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or monthly data = patch.
 
+## [1.4.0] - 2026-12-06
+### Changed
+- **Kit 1.4.0** (from 1.3.2): the RV Labs family rules for mascots, icons and the name under the icon ([the skeleton's conventions, § 8](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/CONVENTIONS.md#8-the-mascot)).
+- The icon is drawn by the kit's shared recipe (`kit/tools/icons.mjs`): Gus's real head (the pot in his chef's hat), bigger, on flat teal, with a thicker outline; no rays and no yellow ring. A maskable set of its own in 192 and 512, fitted inside the safe circle. `scripts/make-icons.mjs` is a few lines that call it, and `scripts/validate.mjs` checks the icons are the kit's (`checkIcons`).
+- `docs/mascot.svg` is in the frame all the RV Labs apps share (238 × 220, the same height, the feet on one line).
+- On the dark theme Gus wears the kit's thin warm rim (`--kit-rim`) instead of the blurred halo: in the top bar, beside his bubble and in the toast.
+- The name under the icon is now `Menú` (it was `School Menu`, which a phone cut to "School Me…"): the manifest's `short_name` and `apple-mobile-web-app-title`, both written from `app.json` `short`. The full name stays School Menu.
+- Service worker cache `school-menu-1.4.0`.
+
 ## [1.3.5] - 2026-12-06
 ### Fixed
 - **The mute button is easy to see in dark mode.** Its speaker was an emoji, dark grey on the dark theme; it is a drawn speaker now, in the theme's text colour, light and dark: with a sound wave while the sound is on, with a cross while muted (on the yellow button). Same size and place; screen readers still hear "Mute" (Silenci, Silencio) and whether it is pressed, never the drawing. `test-browser.mjs` checks it in light and dark, in both states.
