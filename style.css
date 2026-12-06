@@ -207,7 +207,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn:active { transform: translateY(3px); box-shadow: var(--pop-sm); }
 .btn.small { font-size: 0.9rem; padding: 7px 14px; box-shadow: var(--pop-sm); }
 .btn.ghost { background: var(--card); color: var(--ink); }
-.share-btn { background: var(--brand); }
+.share-btn { position: relative; background: var(--brand); } /* positioned, so it stays above the PDF link's hit area */
 .back { display: inline-block; font-weight: 800; text-decoration: none; margin: 10px 0 6px; }
 .pill { font-weight: 900; font-size: 0.72rem; background: var(--yellow); color: #3b2a2a; border: 2px solid var(--edge); border-radius: 999px; padding: 1px 8px; text-transform: uppercase; letter-spacing: 0.04em; }
 .news-card { margin: 16px 0 0; font-weight: 700; font-size: 0.95rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; text-align: left; border-radius: 18px; }
@@ -314,6 +314,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
    cards, the language buttons on a short screen and the sheets' close button (36 px in the kit). */
 .foot .ver a, .foot .kit-more-btn, .source a, .langs button, .kit-sheet-x { position: relative; }
 .foot .ver a::after, .foot .kit-more-btn::after { content: ""; position: absolute; inset: -14px -6px; }
-.source a::after { content: ""; position: absolute; inset: -12px -6px; }
+.source a::after { content: ""; position: absolute; inset: -14px -6px; }
 .langs button::after { content: ""; position: absolute; inset: -5px -3px; }
 .kit-sheet-x::after { content: ""; position: absolute; inset: -6px; }

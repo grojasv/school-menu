@@ -64,8 +64,10 @@ async function test(name, { width = 390, height = 844, dark = false, motion = 'n
       for (const [k, v] of Object.entries(r || {})) localStorage.setItem(k, v);
     }
     const probe = () => { // the first frame that shows the app's top bar (a frame can run before <html> exists, or while the
-      // blocking kit/intro.js in <head> still loads: nothing of the app is painted then)
-      if (!document.documentElement || !document.querySelector('.top')) { requestAnimationFrame(probe); return; }
+      // blocking kit/intro.js in <head> still loads, or a stylesheet in <head> has not loaded yet: those block rendering, so
+      // nothing of the app is painted then; on a busy runner such a frame showed .top unstyled and failed the test)
+      if (!document.documentElement || !document.querySelector('.top')
+        || [...document.querySelectorAll('link[rel="stylesheet"]')].some((l) => !l.sheet)) { requestAnimationFrame(probe); return; }
       const top = document.querySelector('.top');
       window.__firstFrame = { intro: document.documentElement.classList.contains('kit-intro'), shown: !!top && getComputedStyle(top).visibility !== 'hidden' };
     };
@@ -188,6 +190,9 @@ await test('headings and hit areas: an h1 with the day, small links reachable ab
     return { sel, w: Math.round(w), h: Math.round(h) };
   }));
   for (const { sel, w, h } of hits) assert.ok(h >= 40 && w >= 30, `${sel}: hit area ${w}×${h}`);
+  const top = await page.evaluate(() => { const b = document.getElementById('shareBtn'); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect();
+    return b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + 2)); });
+  assert.ok(top, 'the PDF link\'s hit area never covers the share button');
   // a tap just below the footer's "More" (inside its hit area, outside the text) opens the sheet
   await page.locator('.foot .kit-more-btn').scrollIntoViewIfNeeded();
   const box = await page.locator('.foot .kit-more-btn').boundingBox();

@@ -2,6 +2,12 @@
 
 All notable changes to School Menu (called Menú Mellis until 0.7.3). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or monthly data = patch.
 
+## [1.3.3] - 2026-12-06
+### Fixed
+- The Official PDF link's hit area is a little taller (about 44 px on Linux's wider fonts too), and the share button under it stays on top of it, so a tap on the button's edge always shares (`test-browser.mjs` checks it).
+- CI: the intro test's first-frame probe waited for the page's stylesheets before judging a frame (a frame before them is never painted); on a busy runner it read the top bar unstyled and failed though nothing showed.
+- Service worker cache `school-menu-1.3.3`.
+
 ## [1.3.2] - 2026-12-06
 ### Fixed
 - **The menu follows the phone's text size.** The dishes, the cards' headings, the date, the holiday card and the line under the cards were set in pixels, so with big text on the phone (130 %) the buttons grew but the menu itself stayed small. They are in `rem` now: at 100 % nothing moves; at 130 % the dishes are 30 % bigger. `test-browser.mjs` measures them at 100 % and 130 %.
