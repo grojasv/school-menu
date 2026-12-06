@@ -2,6 +2,11 @@
 
 All notable changes to School Menu (called Menú Mellis until 0.7.3). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or monthly data = patch.
 
+## [1.3.4] - 2026-12-06
+### Changed
+- **Kit 1.3.2** (from 1.3.1), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).
+- Service worker cache `school-menu-1.3.4`.
+
 ## [1.3.3] - 2026-12-06
 ### Fixed
 - The Official PDF link's hit area is a little taller (about 44 px on Linux's wider fonts too), and the share button under it stays on top of it, so a tap on the button's edge always shares (`test-browser.mjs` checks it).
