@@ -147,13 +147,19 @@
   let lineNow = '';      // Gus's line on screen
   let reading = 0;       // the read-aloud in progress (a turn number), 0 when none
   let turn = 0;
+  // The mute button's icon, drawn in the text colour (an emoji speaker was too dark to see in dark mode): a speaker with a
+  // sound wave, or with a cross while muted. Hidden from screen readers: the button's label ("Mute") and aria-pressed say it.
+  const speaker = (muted) => `<svg class="speaker" data-muted="${muted}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">`
+    + '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>'
+    + (muted ? '<path d="M16 9.5l5 5M21 9.5l-5 5"/>' : '<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>')
+    + '</svg>';
   function voiceButtons() {
     const read = $('readBtn'), mute = $('muteBtn');
     if (!read) return;
     read.innerHTML = `<span aria-hidden="true">${reading ? '⏹' : '🔊'}</span> ${esc(t(reading ? 'readStop' : 'read'))}`;
     read.disabled = App.muted;
     read.setAttribute('aria-pressed', String(!!reading));
-    mute.textContent = App.muted ? '🔇' : '🔈';
+    mute.innerHTML = speaker(App.muted);
     mute.setAttribute('aria-pressed', String(App.muted));
   }
   function stopReading() {

@@ -2,6 +2,14 @@
 
 All notable changes to School Menu (called Menú Mellis until 0.7.3). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or monthly data = patch.
 
+## [1.3.5] - 2026-12-06
+### Fixed
+- **The mute button is easy to see in dark mode.** Its speaker was an emoji, dark grey on the dark theme; it is a drawn speaker now, in the theme's text colour, light and dark: with a sound wave while the sound is on, with a cross while muted (on the yellow button). Same size and place; screen readers still hear "Mute" (Silenci, Silencio) and whether it is pressed, never the drawing. `test-browser.mjs` checks it in light and dark, in both states.
+- **"Read it to me" and the mute take a tap about 44 px tall** (they are 38 px): an invisible margin into the gaps around them, so nothing moves and the two never cover each other. `test-browser.mjs` measures it as a finger finds it at 360 × 640, 640 × 360 and with text at 130 %.
+- The footer's links, More and the sheets' close button use the kit's own 44 px tap areas (kit 1.3.2): the app's older hit-area rules for them, which overrode the kit's, are gone from `style.css`. `test-browser.mjs` checks the close button's tap area and that `style.css` does not bring those rules back.
+- `app.json`: the shelf blurb is the website's current one (it reads the menu out loud and sends it to the family chat).
+- Service worker cache `school-menu-1.3.5`.
+
 ## [1.3.4] - 2026-12-06
 ### Changed
 - **Kit 1.3.2** (from 1.3.1), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).

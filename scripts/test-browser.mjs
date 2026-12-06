@@ -198,7 +198,49 @@ await test('headings and hit areas: an h1 with the day, small links reachable ab
   const box = await page.locator('.foot .kit-more-btn').boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height + 8);
   await page.locator('.kit-sheet').waitFor({ timeout: 2000 });
+  // the sheet's close button: the kit's 44 px tap area (1.3.2), no hit-area rule of the app's own for the footer or the sheet
+  const x = await page.locator('.kit-sheet-x').evaluate((e) => { const a = getComputedStyle(e, '::after'); // insets count from inside the border
+    return [e.clientWidth - parseFloat(a.left) - parseFloat(a.right), e.clientHeight - parseFloat(a.top) - parseFloat(a.bottom)].map(Math.round); });
+  assert.ok(x[0] >= 44 && x[1] >= 44, `the sheet's close button: hit area ${x.join('×')}`);
+  const css = readFileSync(join(ROOT, 'style.css'), 'utf8');
+  assert.doesNotMatch(css, /(\.foot\s+\.ver\s+a|\.kit-more-btn|\.kit-sheet-x)::after/, 'style.css leaves the footer\'s and the sheet\'s hit areas to the kit');
 });
+// "Read it to me" and the mute are 38 px tall: each takes a tap about 44 px tall, measured as a finger finds it, without moving.
+for (const [width, height, textSize] of [[360, 640, 100], [640, 360, 100], [360, 640, 130]]) {
+  await test('the voice buttons take a 44 px tap', { width, height, text: textSize }, async (page) => {
+    await open(page);
+    const r = await page.evaluate(() => ['readBtn', 'muteBtn'].map((id) => {
+      const b = document.getElementById(id), box = b.getBoundingClientRect(), cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+      const on = (x, y) => b.contains(document.elementFromPoint(x, y));
+      let up = 0, down = 0; while (on(cx, cy - up - 1) && up < 40) up++; while (on(cx, cy + down + 1) && down < 40) down++;
+      return { id, h: box.height, tap: up + down + 1 };
+    }));
+    for (const { id, h, tap } of r) { assert.ok(h >= 37.5 && h <= 60, `#${id} looks as before (${h}px tall)`); assert.ok(tap >= 43, `#${id}: a tap ${tap}px tall`); }
+  });
+}
+// The mute shows a drawn speaker in the text colour (the emoji was too dark in dark mode), with a cross while muted;
+// screen readers hear its label ("Mute") and whether it is pressed, never the drawing.
+for (const dark of [false, true]) {
+  await test('the mute button: a drawn speaker in the text colour, label and state for screen readers', { width: 360, height: 640, dark }, async (page) => {
+    await open(page);
+    const look = () => page.locator('#muteBtn').evaluate((b) => { const s = b.querySelector('svg');
+      return { text: b.textContent.trim(), label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed'), svgs: b.querySelectorAll('svg').length,
+        hidden: s?.getAttribute('aria-hidden'), stroke: s?.getAttribute('stroke'), muted: s?.dataset.muted, color: s && getComputedStyle(s).color,
+        ink: getComputedStyle(b).color, w: s?.getBoundingClientRect().width }; });
+    const on = await look();
+    assert.deepEqual([on.text, on.label, on.pressed, on.svgs, on.hidden, on.stroke, on.muted], ['', 'Silenci', 'false', 1, 'true', 'currentColor', 'false']);
+    assert.equal(on.color, on.ink, 'drawn in the button\'s text colour');
+    const ink = await page.evaluate(() => getComputedStyle(document.body).color);
+    assert.equal(on.color, ink, 'the theme\'s text colour');
+    assert.ok(on.w >= 16, `a visible icon (${on.w}px)`);
+    await page.locator('#muteBtn').click();
+    const off = await look();
+    assert.deepEqual([off.text, off.label, off.pressed, off.svgs, off.muted], ['', 'Silenci', 'true', 1, 'true']);
+    assert.equal(off.color, off.ink);
+    await page.locator('.langs button', { hasText: 'EN' }).click();
+    assert.equal(await page.locator('#muteBtn').getAttribute('aria-label'), 'Mute');
+  });
+}
 
 // ---------- the intro ----------
 await test('intro: plays with no flash of the menu, a tap skips it, no replay, ?intro forces it, the app works after', { intro: true }, async (page) => {

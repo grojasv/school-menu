@@ -1,5 +1,16 @@
 [
   {
+    "id": 10,
+    "version": "1.3.5",
+    "date": "2026-12-06",
+    "emoji": "🌙",
+    "text": {
+      "ca": "El botó de silenci ara es veu bé amb el mode fosc. I els botons de la veu d’en Gus són més fàcils de tocar.",
+      "es": "El botón de silencio ahora se ve bien con el modo oscuro. Y los botones de la voz de Gus son más fáciles de tocar.",
+      "en": "The mute button is now easy to see in dark mode. And Gus’s voice buttons are easier to tap."
+    }
+  },
+  {
     "id": 9,
     "version": "1.3.2",
     "date": "2026-12-06",
