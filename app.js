@@ -8,7 +8,7 @@
 //   App.before(async () => …)         any other loading to finish before the first render
 //   Object.assign(App.T, { key: { ca, es, en } })  strings (CA is this app's source and default language)
 window.App = (() => {
-  const VERSION = '1.4.0'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
+  const VERSION = '1.4.1'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree).
   const ID = 'school-menu'; // the repo name: intro key, cache name, URL
   const STORE = 'school-menu'; // the storage prefix: the repo name too
@@ -35,7 +35,7 @@ window.App = (() => {
     bkHint: { ca: 'Aquesta app només desa, en aquest telèfon, l’idioma triat, si en Gus parla o calla, la veu triada i quines novetats ja has vist. Amb una còpia ho pots passar a un altre telèfon.', es: 'Esta app solo guarda, en este teléfono, el idioma elegido, si Gus habla o calla, la voz elegida y qué novedades ya has visto. Con una copia puedes pasarlo a otro teléfono.', en: 'This app only keeps your language, whether Gus talks or keeps quiet, the voice you picked and which news you have seen, on this phone. A copy moves them to another phone.' },
   });
 
-  // ---------- storage and languages (the kit: one prefix; the saved choice, else the old app's, else the phone's, else Catalan) ----------
+  // ---------- storage and languages (the kit: one prefix; the saved choice, else the old app's, else the phone's, else English) ----------
   const store = Kit.store(STORE);
   let migrated = false;
   if (!LANGS.includes(store.get('lang'))) {
@@ -43,7 +43,7 @@ window.App = (() => {
     try { old = localStorage.getItem(LEGACY_LANG); localStorage.removeItem(LEGACY_LANG); } catch { /* private mode */ }
     if (LANGS.includes(old)) { store.set('lang', old); migrated = true; }
   }
-  const L = Kit.i18n({ langs: LANGS, fallback: 'ca', store, strings: T });
+  const L = Kit.i18n({ langs: LANGS, store, strings: T });
   const t = L.t;
   const fill = Kit.fill;
   const esc = Kit.esc;

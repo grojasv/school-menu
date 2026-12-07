@@ -13,6 +13,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkIcons } from '../kit/tools/icons.mjs';
+import { langProblems } from '../kit/tools/langs.mjs';
+import { bubbleProblems } from '../kit/tools/bubble.mjs';
 
 const STATUSES = ['school', 'holiday', 'no-classes'];
 const ROLES = ['first', 'second', 'side', 'dessert', 'bread'];
@@ -215,6 +217,13 @@ export function validateApp(root) {
   for (const i of manifest.icons || []) if (!existsSync(join(root, i.src))) err(`manifest: ${i.src} does not exist`);
   if (!(manifest.icons || []).some((i) => i.purpose === 'maskable')) err('manifest: no maskable icon');
   for (const m of checkIcons(root)) err(m);
+
+  // the language switch and the first open, and the speech bubble (kit 1.5, the skeleton's docs/CONVENTIONS.md § 4): the kit's;
+  // the app sets only tokens
+  const ownOf = (ext) => readdirSync(root).filter((x) => x.endsWith(ext) && x !== 'sw.js').map((x) => read(x)).join('\n');
+  for (const m of langProblems({ html, js: ownOf('.js'), css: ownOf('.css') })) err(`language switch: ${m}`);
+  for (const m of bubbleProblems({ html, js: ownOf('.js'), css: ownOf('.css') })) err(`speech bubble: ${m}`);
+  if (!/class="[^"]*\bkit-bubble\b[^"]*"[^>]* data-tail="left"/.test(read('today.js'))) err('today.js: Gus\'s bubble must be the kit\'s: <p class="bubble kit-bubble" … data-tail="left">');
 
   return { errors, summary: `version ${VERSION}, ${Object.keys(lines).length} line pools, ${news.length} news, ${shell.length} shell files` };
 }

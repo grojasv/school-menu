@@ -1,5 +1,16 @@
 [
   {
+    "id": 11,
+    "version": "1.4.1",
+    "date": "2026-12-07",
+    "emoji": "💬",
+    "text": {
+      "ca": "La bombolla d’en Gus ara li surt de la boca. I la primera vegada l’app s’obre en l’idioma del telèfon: català, castellà o, si no, anglès.",
+      "es": "La burbuja de Gus ahora le sale de la boca. Y la primera vez la app se abre en el idioma del teléfono: catalán, castellano o, si no, inglés.",
+      "en": "Gus’s speech bubble now comes from his mouth. And the first time, the app opens in your phone’s language: Catalan, Spanish or else English."
+    }
+  },
+  {
     "id": 10,
     "version": "1.3.5",
     "date": "2026-12-06",

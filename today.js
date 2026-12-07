@@ -78,7 +78,7 @@
         <section class="hero">
           <button type="button" class="mascot" id="heroMascot" data-act="mascot" aria-label="${esc(t('mascotLabel'))}"></button>
           <div class="talk">
-            <p class="bubble" id="bubble"></p>
+            <p class="bubble kit-bubble" id="bubble" data-tail="left"></p>
             <div class="voice">
               <button type="button" class="btn small read" id="readBtn" data-act="read"></button>
               <button type="button" class="btn small mute" id="muteBtn" data-act="mute" aria-label="${esc(t('mute'))}"></button>

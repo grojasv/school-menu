@@ -37,8 +37,10 @@ no build step, GitHub Pages under `/school-menu/` (relative paths only). Built o
 - Allergen numbers are kept but not shown yet. No medical or nutrition advice.
 
 ## Content rules
-- Languages CA / ES / EN for every user-facing string (`{ ca, es, en }`, in that order). **CA is the source and the default language** (the school
-  is Catalan-speaking): saved choice, else the phone's language, else CA. ES and EN are translations; keep local dish names.
+- Languages CA / ES / EN for every user-facing string (`{ ca, es, en }`, in that order). **CA is the source language** (the school is Catalan-speaking);
+  ES and EN are translations; keep local dish names. The first open is the kit's rule (1.5): saved choice (or Menú Mellis's), else the first of
+  CA, ES, EN in the phone's languages, else English; no `fallback`, so every string must exist in all three. The language switch (CA · ES · EN)
+  and Gus's speech bubble (`kit-bubble`, `data-tail="left"`, its tail on his mouth) are the kit's: `style.css` sets only their `--kit-langs-*` and `--kit-bubble-*` tokens.
 - Gus's lines (`data/lines.json`, including the `secret` pool the kit uses): 12 words at most, no emoji, no symbols, no digits, the same number of lines in each language.
 - News items have stable ids, never reused or renumbered.
 

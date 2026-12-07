@@ -2,6 +2,15 @@
 
 All notable changes to School Menu (called Menú Mellis until 0.7.3). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or monthly data = patch.
 
+## [1.4.1] - 2026-12-07
+### Changed
+- **Kit 1.5.1** (from 1.4.0): one language switch, one first-open rule and one speech bubble for every RV Labs app.
+- **The first open follows the phone:** the saved choice (or Menú Mellis's), else the first of Catalan, Spanish or English in the phone's languages, else English. A phone in none of the three used to open in Catalan; `fallback: 'ca'` is gone from `Kit.i18n`. Every string already exists in all three languages.
+- **The language switch is the kit's** (`L.switcher` builds CA · ES · EN, each 44 × 44 to tap): `index.html` has an empty `.langs.kit-langs`; `style.css` keeps Gus's look (three separate rounded buttons, the current one yellow, a hard shadow) through the `--kit-langs-*` tokens and drops its own button and tap-area rules. The top bar sits above the sticky day bar so the taps reach their full 44 px.
+- **Gus's bubble is the kit's** (`kit-bubble`, `data-tail="left"`): its tail now points at his mouth (it pointed at his hat, about 45 px too high) and stays there for one line or four; the outline and tail are one shape with no seam. The talk column starts at Gus's mouth less `--kit-tail-at`; the old look comes back through `--kit-bubble-*` tokens (small-screen padding and radius too). The hero is about 40 px taller at 360 × 640; today's lunch still fits.
+- `scripts/validate.mjs` runs the kit's `langProblems` and `bubbleProblems`; `test-browser.mjs` checks the first open on four phones, the switch (order, labels, 44 × 44 taps, the top bar fits, Gus's look) and the bubble (tail on the mouth, attached, steady from one line to three, in costume, large text, landscape, the pop).
+- Service worker cache `school-menu-1.4.1`.
+
 ## [1.4.0] - 2026-12-06
 ### Changed
 - **Kit 1.4.0** (from 1.3.2): the RV Labs family rules for mascots, icons and the name under the icon ([the skeleton's conventions, § 8](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/CONVENTIONS.md#8-the-mascot)).

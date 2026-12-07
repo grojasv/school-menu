@@ -300,9 +300,9 @@ await test('reduced motion: no intro even with ?intro, no confetti, days change 
 });
 
 // ---------- languages ----------
-await test('languages: CA when the phone\'s language is none of the three, ES from the phone, EN by tap, remembered', { locale: 'de-DE' }, async (page) => {
+await test('languages: CA from the phone, EN by tap, remembered, then ES', {}, async (page) => {
   await open(page);
-  assert.equal(await page.evaluate(() => document.documentElement.lang), 'ca', 'Catalan is the default');
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'ca', 'Catalan from the phone');
   assert.match(await text(page, '.lunch h2'), /Per dinar/);
   await page.locator('.langs [data-lang=en]').click();
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
@@ -337,6 +337,125 @@ await test('languages: the choice saved by Menú Mellis is moved to the new key,
   await page.goto(URL_);
   await page.locator('#day .card').first().waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'still English after the migration');
+});
+
+// The first open (kit 1.5): the phone's languages in order; the first that is CA, ES or EN wins; none of them: English (no app default
+// any more: a phone in German used to open in Catalan). The menu, the day and Gus all follow.
+for (const [phone, want, lunch] of [[['de-DE'], 'en', /For lunch/], [['fr-FR', 'es-ES'], 'es', /Para comer/], [['de-DE', 'ca-ES', 'es-ES'], 'ca', /Per dinar/], [['en-GB', 'ca'], 'en', /For lunch/]]) {
+  await test(`languages (kit 1.5): a first open on a phone set to ${phone.join(', ')} shows ${want.toUpperCase()}`, { width: 360, height: 640 }, async (page) => {
+    await page.addInitScript((l) => { Object.defineProperty(Navigator.prototype, 'languages', { get: () => l }); Object.defineProperty(Navigator.prototype, 'language', { get: () => l[0] }); }, phone);
+    await open(page);
+    assert.equal(await page.evaluate(() => document.documentElement.lang), want);
+    assert.match(await text(page, '.lunch h2'), lunch);
+    assert.equal(await page.locator(`.langs [data-lang=${want}]`).getAttribute('aria-pressed'), 'true');
+    await page.reload();
+    await page.locator('#day .card').first().waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.lang), want, 'the same after a reload');
+  });
+}
+await test('languages (kit 1.5): Menú Mellis\'s saved choice still wins over a phone that is none of the three', { locale: 'de-DE', raw: { 'menu-mellis.lang': 'ca' } }, async (page) => {
+  await open(page);
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'ca');
+  assert.equal(await stored(page, 'lang'), 'ca');
+});
+
+// ---------- the language switch (kit 1.5): the kit builds it, CA · ES · EN, 44 × 44 to tap, the app sets only its look ----------
+const LANG_HITS = () => [...document.querySelectorAll('.langs [data-lang]')].map((b) => {
+  const r = b.getBoundingClientRect(), a = getComputedStyle(b, '::after'), bw = getComputedStyle(b);
+  const px = (v) => parseFloat(v) || 0;
+  const pad = { l: r.left + px(bw.borderLeftWidth), t: r.top + px(bw.borderTopWidth), r: r.right - px(bw.borderRightWidth), b: r.bottom - px(bw.borderBottomWidth) };
+  const hit = a.position === 'absolute' ? { l: pad.l + px(a.left), t: pad.t + px(a.top), r: pad.r - px(a.right), b: pad.b - px(a.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom };
+  const x = { l: Math.min(hit.l, r.left), t: Math.min(hit.t, r.top), r: Math.max(hit.r, r.right), b: Math.max(hit.b, r.bottom) };
+  const n = (v) => Math.round(v * 100) / 100;
+  return { lang: b.dataset.lang, w: n(x.r - x.l), h: n(x.b - x.t), box: [n(r.width), n(r.height)], ...x };
+});
+async function langSwitch(page, where) {
+  const s = await page.evaluate(() => {
+    const g = document.querySelector('.langs');
+    return {
+      order: [...g.querySelectorAll('button')].map((b) => b.dataset.lang),
+      attrs: [...g.querySelectorAll('button')].map((b) => [b.type, b.getAttribute('lang'), b.getAttribute('aria-label'), b.getAttribute('aria-pressed')]),
+      group: [g.classList.contains('kit-langs'), g.getAttribute('role'), g.getAttribute('aria-label')],
+      widths: [...g.querySelectorAll('button')].map((b) => Math.round(b.getBoundingClientRect().width)),
+    };
+  });
+  assert.deepEqual(s.order, ['ca', 'es', 'en'], `${where}: CA, ES, EN`);
+  const cur = await page.evaluate(() => document.documentElement.lang);
+  assert.deepEqual(s.attrs, [['button', 'ca', 'Català', String(cur === 'ca')], ['button', 'es', 'Español', String(cur === 'es')], ['button', 'en', 'English', String(cur === 'en')]], where);
+  assert.deepEqual(s.group.slice(0, 2), [true, 'group'], where);
+  assert.equal(s.group[2], { es: 'Idioma', ca: 'Idioma', en: 'Language' }[cur], `${where}: the group's label in the current language`);
+  assert.equal(new Set(s.widths).size, 1, `${where}: every button the same width (${s.widths})`);
+  const hits = await page.evaluate(LANG_HITS);
+  for (const h of hits) assert.ok(h.w >= 43.99 && h.h >= 43.99, `${where}: ${h.lang} takes a tap of ${h.w}×${h.h} (drawn ${h.box.join('×')})`);
+  for (let i = 1; i < hits.length; i++) assert.ok(hits[i].l >= hits[i - 1].r - 0.5, `${where}: the tap areas of ${hits[i - 1].lang} and ${hits[i].lang} overlap`);
+  const own = await page.evaluate((hs) => hs.every((h) => [0.05, 0.5, 0.95].every((fx) => [0.05, 0.5, 0.95].every((fy) => {
+    const e = document.elementFromPoint(h.l + (h.r - h.l) * fx, h.t + (h.b - h.t) * fy);
+    return e && e.closest('[data-lang]')?.dataset.lang === h.lang;
+  }))), hits);
+  assert.ok(own, `${where}: every point of each tap area is its own button's`);
+  const bar = await page.evaluate(() => {
+    const W = innerWidth, [a, b] = ['.brand', '.langs'].map((q) => document.querySelector(q).getBoundingClientRect());
+    return { out: [a, b].some((r) => r.left < -0.5 || r.right > W + 0.5), overlap: a.right > b.left + 0.5, page: document.documentElement.scrollWidth - W };
+  });
+  assert.deepEqual(bar, { out: false, overlap: false, page: 0 }, `${where}: the top bar fits`);
+  // Gus's look, through the tokens: three separate rounded buttons, the current one yellow, a hard shadow.
+  const look = await page.evaluate(() => { const g = document.querySelector('.langs'), b = g.querySelector('[aria-pressed="true"]'), o = g.querySelector('[aria-pressed="false"]'), cs = getComputedStyle(b);
+    return { joined: g.classList.contains('kit-langs-joined'), radius: cs.borderTopLeftRadius, border: cs.borderTopWidth, on: cs.backgroundColor, off: getComputedStyle(o).backgroundColor, card: getComputedStyle(document.querySelector('.card')).backgroundColor, shadow: cs.boxShadow !== 'none', size: cs.fontSize, gap: getComputedStyle(g).columnGap }; });
+  assert.deepEqual([look.joined, look.radius, look.border, look.on, look.shadow, look.size, look.gap], [false, '14px', '2px', 'rgb(255, 210, 63)', true, '16px', '6px'], `${where}: Gus's look`);
+  assert.equal(look.off, look.card, `${where}: the others on the card colour`);
+}
+for (const [width, height, textSize, dark] of [[360, 640, 100, false], [360, 640, 130, true], [390, 844, 100, true], [390, 844, 160, false]]) {
+  await test('language switch (kit 1.5): CA · ES · EN, the same width, 44 × 44 to tap with no overlap, the top bar fits', { width, height, text: textSize, dark }, async (page) => {
+    await open(page);
+    await langSwitch(page, 'Catalan');
+    await page.locator('.langs [data-lang=en]').click();
+    await langSwitch(page, 'English');
+  });
+}
+
+// ---------- the speech bubble (kit 1.5): the kit's .kit-bubble, tail joined and anchored at Gus's mouth ----------
+const ONE = 'Bon profit!', THREE = 'Avui toca un dinar boníssim, menja-t’ho tot i després juguem una estona al pati';
+const tailOf = (page) => page.evaluate(() => {
+  const b = document.getElementById('bubble'), cs = getComputedStyle(b), r = b.getBoundingClientRect(), s = getComputedStyle(b, '::before'), a = getComputedStyle(b, '::after');
+  const range = document.createRange(); range.selectNodeContents(b);
+  const lines = new Set([...range.getClientRects()].map((q) => Math.round(q.top))).size;
+  const m = document.querySelector('#heroMascot .mascot-mouth').getBoundingClientRect(), gus = document.querySelector('#heroMascot svg').getBoundingClientRect();
+  return { lines, x: parseFloat(s.left) + parseFloat(cs.borderLeftWidth), y: parseFloat(s.top) + parseFloat(cs.borderTopWidth), ax: parseFloat(a.left) + parseFloat(cs.borderLeftWidth), ay: parseFloat(a.top) + parseFloat(cs.borderTopWidth),
+    content: [s.content, a.content], tail: r.top + parseFloat(s.top) + parseFloat(cs.borderTopWidth), mouth: m.top + m.height / 2, gap: r.left - gus.right, scroll: document.documentElement.scrollWidth, screen: innerWidth };
+});
+for (const [width, height, textSize, dark, season] of [[360, 640, 100, false, 'none'], [390, 844, 100, true, 'none'], [360, 640, 100, true, 'christmas'], [390, 844, 100, false, 'christmas'], [360, 640, 130, false, 'christmas'], [390, 844, 160, true, 'none'], [640, 360, 100, false, 'none']]) {
+  await test(`bubble (kit 1.5): the kit's, its tail attached and on Gus's mouth for one line and three (${season})`, { width, height, text: textSize, dark, motion: 'reduce' }, async (page) => {
+    await open(page, `${URL_}?season=${season}`);
+    assert.deepEqual(await page.evaluate(() => { const b = document.getElementById('bubble'); return [b.tagName, b.classList.contains('kit-bubble'), b.dataset.tail, b.closest('[aria-live]')?.id]; }), ['P', true, 'left', 'view']);
+    const seen = [];
+    for (const line of [ONE, THREE]) {
+      await page.evaluate((t) => { document.getElementById('bubble').textContent = t; }, line);
+      const t = await tailOf(page);
+      const where = `«${line.slice(0, 12)}»`;
+      assert.deepEqual(t.content, ['""', '""'], `${where}: the tail is drawn`);
+      assert.ok(Math.abs(t.x) < 0.75, `${where}: the tail sits on the left edge (${t.x})`);
+      assert.ok(Math.abs(t.x - t.ax) < 0.01 && Math.abs(t.y - t.ay) < 0.01, `${where}: outline and fill triangles together`);
+      assert.ok(Math.abs(t.tail - t.mouth) <= 8, `${where}: the tail is at ${t.tail.toFixed(1)}, Gus's mouth at ${t.mouth.toFixed(1)}`);
+      assert.ok(t.gap >= 12, `${where}: room for the tail beside Gus (${t.gap.toFixed(1)}px)`);
+      assert.ok(t.scroll <= t.screen, `${where}: nothing sideways`);
+      seen.push(t);
+    }
+    assert.equal(seen[0].lines, 1, `«${ONE}» takes one line`);
+    assert.ok(seen[1].lines >= (width > height ? 2 : 3), `the long line wraps (${seen[1].lines} lines)`);
+    assert.ok(Math.abs(seen[0].y - seen[1].y) < 0.5, `the tail stays put from one line to three (${seen[0].y} → ${seen[1].y})`);
+    await fits(page, ['.hero', '.bubble', '.voice .btn'], 'the hero with a long line');
+  });
+}
+await test('bubble (kit 1.5): a new line plays the kit\'s pop; with reduced motion it does not', {}, async (page) => {
+  await open(page);
+  await page.locator('#heroMascot').click();
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('bubble')).animationName), 'kit-bubble-pop');
+});
+await test('bubble (kit 1.5): with reduced motion a new line does not pop', { motion: 'reduce' }, async (page) => {
+  await open(page);
+  await page.locator('#heroMascot').click();
+  assert.ok(await page.evaluate(() => document.getElementById('bubble').classList.contains('pop')), 'the app still adds .pop');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('bubble')).animationName), 'none');
 });
 
 // ---------- days ----------
@@ -672,7 +791,7 @@ await test('costumes: ?season=none takes it off; in summer no second pair of sun
 });
 
 // ---------- backup and restore (kit/backup.js): the language and the news seen, round trip ----------
-await test('backup: export, wipe, import: the language and the news seen come back; another app\'s file is refused', { locale: 'de-DE' }, async (page) => {
+await test('backup: export, wipe, import: the language and the news seen come back; another app\'s file is refused', {}, async (page) => {
   await open(page);
   await page.locator('.langs [data-lang=es]').click();
   const latest = await stored(page, 'newsSeen');
@@ -692,7 +811,7 @@ await test('backup: export, wipe, import: the language and the news seen come ba
   await page.evaluate(() => localStorage.clear());
   await page.goto(URL_);
   await page.locator('#day .card').first().waitFor();
-  assert.equal(await page.evaluate(() => document.documentElement.lang), 'ca', 'wiped: back to Catalan');
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'ca', 'wiped: back to the phone\'s Catalan');
   await page.locator('.foot .kit-more-btn').click();
   await sec.waitFor();
   // another app's copy first: refused, and it says whose it is
