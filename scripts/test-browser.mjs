@@ -520,6 +520,15 @@ await test('holiday: the day-off card with confetti, Gus in sunglasses, no lunch
   await dateIs(page, 'Wednesday 9 December');
   assert.equal(await page.locator('.lunch .dishes li').count(), 4, 'school again after the two holidays');
 });
+for (const dark of [false, true]) await test('holiday: the falling confetti never widens the card at 360×640, wherever it is in its fall', { width: 360, height: 640, dark, date: DAY.holiday }, async (page) => {
+  // The pieces start up to 96% across and drift right as they fall; the card hides them, but they used to count in its scrollWidth,
+  // so "screens fit" failed now and then (".closed is cut (332px in 330px)") depending on when it measured. Freeze the fall at each point.
+  await open(page);
+  for (const t of [0, 300, 600, 900, 1200, 1500, 1800, 2300]) {
+    await page.evaluate((ms) => { for (const a of document.querySelector('.confetti').getAnimations({ subtree: true })) { a.pause(); a.currentTime = ms; } }, t);
+    await fits(page, ['.closed', '.closed h2', '.closed p'], `holiday, confetti at ${t} ms`);
+  }
+});
 await test('not loaded yet: past the last loaded day, the month, the official PDF, back to the last day', { date: DAY.stale, locale: 'en-GB' }, async (page) => {
   await open(page);
   assert.equal(await text(page, '#date'), 'January 2027');
@@ -591,7 +600,7 @@ await test('share: the button opens the day\'s menu as a card: the date, the lun
   assert.equal(r.name, 'school-menu-2026-12-02.png');
   assert.match(r.text, /^🍽️ School Menu · Wednesday 2 December\n🫘 Lentil and vegetable stew\n/, 'the text is the menu, as before');
   assert.match(r.text, /\n\n🌙 For dinner:\n🥣 Minestrone soup/);
-  assert.ok(r.text.endsWith('\n\nEvery day on School Menu: https://grojasv.github.io/school-menu/'), 'with the app\'s address');
+  assert.ok(r.text.endsWith('\n\nEvery day on School Menu: https://menu.rvlabs.app/'), 'with the app\'s address');
 });
 for (const dark of [false, true]) await test('share: the longest menu (21 October in Catalan) fits on the card, every word, Gus in his costume', { dark, date: '2026-10-21T10:00:00+02:00', init: keepCard }, async (page) => {
   await open(page, `${URL_}?season=christmas`);
@@ -634,7 +643,7 @@ await test('share: without navigator.share (GitHub\'s Linux Chrome) Save downloa
   const copied = await page.evaluate(() => window.__copied);
   assert.equal(copied.length, 1);
   assert.match(copied[0], /^🍽️ School Menu · dimecres, 2 de desembre\n🫘 Cuinat de llenties amb verdures/);
-  assert.ok(copied[0].endsWith('\n\nCada dia a School Menu: https://grojasv.github.io/school-menu/'), 'with the link');
+  assert.ok(copied[0].endsWith('\n\nCada dia a School Menu: https://menu.rvlabs.app/'), 'with the link');
 });
 await test('share: where the phone can share files, Share sends the card as a PNG with the menu as text', { locale: 'en-GB', init: () => {
   window.__shared = [];

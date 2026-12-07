@@ -186,7 +186,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .closed.holiday .big { animation: hop 1.6s ease-in-out infinite; }
 .card.closed h2 { font-size: clamp(1.75rem, 9vw, 2.13rem); color: var(--accent); margin: 2px 0 0; }
 .closed p { margin: 2px 0 0; font-size: 1.13rem; color: var(--muted); }
-.confetti { position: absolute; inset: 0; pointer-events: none; }
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; } /* clips its pieces itself, so they never add to the card's scroll width */
 .confetti i { position: absolute; top: -14px; left: var(--x); width: 8px; height: 13px; border-radius: 2px; background: var(--pink); opacity: 0; transform: rotate(var(--r));
   animation: confetti 1.9s cubic-bezier(0.3, 0.5, 0.6, 1) var(--d) forwards; }
 .confetti i:nth-child(4n+1) { background: var(--teal); }

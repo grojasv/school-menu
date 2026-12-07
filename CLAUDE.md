@@ -2,7 +2,7 @@
 
 Phone-first page with the CIDE school lunch for today (and the school's dinner idea), from the monthly menu PDF. Called Menú Mellis until
 0.7.3. Gus, a little tomato-red cooking pot in a chef's hat, is the mascot; he talks in a speech bubble, and aloud after a tap: his own lines in a recorded Spanish voice (`speech/`), the menu and the other languages in the phone's voice (1.2.0). Plain HTML/CSS/JS,
-no build step, GitHub Pages under `/school-menu/` (relative paths only). Built on the RV Labs skeleton's shell and the RV Labs kit (grojasv/rvlabs-skeleton,
+no build step, GitHub Pages served from the root of its own subdomain, https://menu.rvlabs.app/ (`CNAME`; relative paths only). Built on the RV Labs skeleton's shell and the RV Labs kit (grojasv/rvlabs-skeleton,
 `docs/CONVENTIONS.md`, `docs/KIT.md`). The plan and decisions are in `SPEC.md`; the data pipeline, the monthly update and reading the PDF in `docs/DEVELOPMENT.md`.
 
 ## Files

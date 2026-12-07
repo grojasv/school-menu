@@ -6,7 +6,7 @@
 <p align="center">Today’s school lunch and a dinner idea, served by Gus the chef pot.</p>
 
 <p align="center">
-  <a href="https://grojasv.github.io/school-menu/"><b>▶ Play</b></a>
+  <a href="https://menu.rvlabs.app/"><b>▶ Play</b></a>
   &nbsp;·&nbsp; CA · ES · EN
   &nbsp;·&nbsp; installs on your phone
 </p>

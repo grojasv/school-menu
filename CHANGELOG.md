@@ -2,6 +2,13 @@
 
 All notable changes to School Menu (called Menú Mellis until 0.7.3). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or monthly data = patch.
 
+## [1.4.2] - 2026-12-07
+### Changed
+- New address: menu.rvlabs.app (was grojasv.github.io/school-menu/, which redirects). An installed app must be installed again from there; what it saved stays at the old address.
+- Service worker cache `school-menu-1.4.2`.
+### Fixed
+- The holiday confetti no longer makes the card wider while it falls (the browser test saw the card "cut" by 2px now and then at 360×640).
+
 ## [1.4.1] - 2026-12-07
 ### Changed
 - **Kit 1.5.1** (from 1.4.0): one language switch, one first-open rule and one speech bubble for every RV Labs app.

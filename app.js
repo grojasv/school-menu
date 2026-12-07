@@ -8,15 +8,15 @@
 //   App.before(async () => …)         any other loading to finish before the first render
 //   Object.assign(App.T, { key: { ca, es, en } })  strings (CA is this app's source and default language)
 window.App = (() => {
-  const VERSION = '1.4.1'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
+  const VERSION = '1.4.2'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree).
   const ID = 'school-menu'; // the repo name: intro key, cache name, URL
   const STORE = 'school-menu'; // the storage prefix: the repo name too
   const NAME = 'School Menu';
   const LANGS = ['ca', 'es', 'en'];
   const NATIVE = { ca: 'Català', es: 'Español', en: 'English' }; // each language in its own words
-  // Menú Mellis, this app's old name, kept the language under this key. Same origin (grojasv.github.io), so it is
-  // read once, moved under the new prefix and removed.
+  // Menú Mellis, this app's old name, kept the language under this key, read once, moved under the new prefix and removed.
+  // It shared grojasv.github.io with this app; at menu.rvlabs.app (1.4.2) that storage stays behind, so here it is only a fallback.
   const LEGACY_LANG = 'menu-mellis.lang';
   Kit.config({ id: ID, name: NAME, version: VERSION, prefix: STORE });
 

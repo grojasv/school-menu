@@ -1,5 +1,16 @@
 [
   {
+    "id": 12,
+    "version": "1.4.2",
+    "date": "2026-12-07",
+    "emoji": "🏠",
+    "text": {
+      "ca": "School Menu té una adreça nova: menu.rvlabs.app. Si l’havies instal·lada, torna-la a instal·lar des d’allà.",
+      "es": "School Menu tiene una dirección nueva: menu.rvlabs.app. Si la tenías instalada, vuelve a instalarla desde allí.",
+      "en": "School Menu has a new address: menu.rvlabs.app. If you installed it, install it again from there."
+    }
+  },
+  {
     "id": 11,
     "version": "1.4.1",
     "date": "2026-12-07",

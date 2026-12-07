@@ -9,7 +9,7 @@
     "og": "node scripts/og.mjs --bg '#13806f' --ink '#fff4e4'",
     "shots": "node scripts/shots.mjs",
     "watch": "node scripts/watch-menu.mjs --dry-run",
-    "smoke": "node scripts/test-phone.mjs --live https://grojasv.github.io/school-menu/",
+    "smoke": "node scripts/test-phone.mjs --live https://menu.rvlabs.app/",
     "speech": "node kit/tools/speech.mjs"
   },
   "devDependencies": {

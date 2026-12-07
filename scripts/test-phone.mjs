@@ -1,5 +1,5 @@
 // The app on emulated phones (Google Chrome through playwright-core): node scripts/test-phone.mjs   (part of npm test)
-//   node scripts/test-phone.mjs --live https://grojasv.github.io/school-menu/   a smoke check of the live site instead
+//   node scripts/test-phone.mjs --live https://menu.rvlabs.app/   a smoke check of the live site instead
 // As close to a phone as Chrome gets without one: an iPhone (Safari's iOS user agent, 390×844 and 375×667, touch, DPR 3)
 // and Android phones (Chrome's Android user agent, 360×640, the smallest supported screen, and 412×915, touch); landscape turns
 // each one (640×360 for the smallest). Only taps and real touch swipes (CDP touch events):

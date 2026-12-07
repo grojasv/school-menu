@@ -129,4 +129,5 @@ two never push over each other; the other pushers to main are `speech.yml` and `
 is simply tried again the next day. Before a monthly release, `git pull --rebase` (the bot may have released a patch).
 
 Users get a release without reinstalling: the app checks for a new service worker whenever it comes back to the screen and reloads once when
-it takes over. The address changed with 1.0.0 (from `/menu-mellis/` to `/school-menu/`): an app installed from the old address does not move.
+it takes over. The address changed with 1.0.0 (from `/menu-mellis/` to `/school-menu/`) and again with 1.4.2 (to its own subdomain,
+https://menu.rvlabs.app/; the old address redirects): an app installed from an old address does not move, and what it saved stays there.

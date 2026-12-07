@@ -21,7 +21,8 @@
     "icon": "#13806f",
     "ink": "#3b2a2a"
   },
-  "url": "https://grojasv.github.io/school-menu/",
+  "subdomain": "menu",
+  "url": "https://menu.rvlabs.app/",
   "repo": "https://github.com/grojasv/school-menu",
   "prefix": "school-menu",
   "birthday": "10-22",

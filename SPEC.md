@@ -14,7 +14,7 @@ Called **Menú Mellis** until 0.7.3 (refined with Guille on 2026-10-22); renamed
 | Topic | Decision |
 |---|---|
 | Audience | Families at the school, starting with ours. Public GitHub Pages site. No accounts; nothing leaves the phone. |
-| Repo | `grojasv/school-menu` → `https://grojasv.github.io/school-menu/` (was `grojasv/menu-mellis`; the old address stops working, installed apps must be reinstalled from the new one). |
+| Repo | `grojasv/school-menu` → `https://menu.rvlabs.app/` (was `grojasv/menu-mellis`; the old address stops working, installed apps must be reinstalled from the new one). |
 | Name | "School Menu" in all three languages (Guille's words, 2026-12-05): a brand, not translated. |
 | Main view | **Today** card first; swipe / arrows / keys for the next and previous day. Weekend opens on Monday. One screen; What's new and the changelog from the footer. |
 | Variants | **Only the general menu** (since 0.6.0, Nov 2026: the PDF went from 15 to 22 menus; Guille chose to keep it simple). No picker. |
