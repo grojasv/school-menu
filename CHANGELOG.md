@@ -2,6 +2,11 @@
 
 All notable changes to School Menu (called Menú Mellis until 0.7.3). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or monthly data = patch.
 
+## [1.4.3] - 2026-12-07
+### Changed
+- **Kit 1.6.1** (from 1.5.1), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).
+- Service worker cache `school-menu-1.4.3`.
+
 ## [1.4.2] - 2026-12-07
 ### Changed
 - New address: menu.rvlabs.app (was grojasv.github.io/school-menu/, which redirects). An installed app must be installed again from there; what it saved stays at the old address.
